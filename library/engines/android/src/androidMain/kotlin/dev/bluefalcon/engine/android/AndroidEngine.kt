@@ -1014,11 +1014,14 @@ class AndroidEngine(
                     bluetoothPeripheral.rssi = newRssi
                     val manufacturer = extractManufacturerData(result) ?: run { peripheralRetention.reject(); return }
                     val localName = extractLocalName(result)
-                    val retainedBytes = manufacturer.values.sumOf { it.size.toLong() } + advertisedServiceUUIDs.size * 16L
+                    val serviceData = extractServiceData(result) ?: run { peripheralRetention.reject(); return }
+                    val retainedBytes = manufacturer.values.sumOf { it.size.toLong() } +
+                        serviceData.values.sumOf { it.size.toLong() } + advertisedServiceUUIDs.size * 16L
                     val existing = peripheralFor(device.address)
                     if (!peripheralRetention.offer(device.address, existing ?: bluetoothPeripheral, retainedBytes.toInt())) return
                     bluetoothPeripheral.manufacturerData = manufacturer
                     bluetoothPeripheral.advertisedServiceUUIDs = advertisedServiceUUIDs
+                    bluetoothPeripheral.serviceData = serviceData
                     bluetoothPeripheral.isConnectable = extractConnectable(result)
                     bluetoothPeripheral.advertisedLocalName = localName
                     if (existing != null) {
@@ -1027,6 +1030,8 @@ class AndroidEngine(
                             bluetoothPeripheral.manufacturerData
                         (existing as? AndroidBluetoothPeripheral)?.advertisedServiceUUIDs =
                             bluetoothPeripheral.advertisedServiceUUIDs
+                        // A packet without service data keeps the last value seen.
+                        if (serviceData.isNotEmpty()) (existing as? AndroidBluetoothPeripheral)?.serviceData = serviceData
                         (existing as? AndroidBluetoothPeripheral)?.isConnectable =
                             bluetoothPeripheral.isConnectable
                         // A passive scan can deliver a packet without the name. Keep the last known name.
@@ -1060,6 +1065,18 @@ class AndroidEngine(
             val fromServiceData = scanRecord.serviceData?.keys?.map { it.uuid.toString().toUuid() }
                 ?: emptyList()
             return (fromServiceUuidList + fromServiceData).distinct()
+        }
+
+        /** Returns `null` when the service data exceeds the scan record bounds, so the result is rejected. */
+        private fun extractServiceData(result: ScanResult): Map<Uuid, ByteArray>? {
+            val serviceData = result.scanRecord?.serviceData ?: return emptyMap()
+            if (serviceData.size > MAX_SCAN_RECORD_BYTES / 2) return null
+            var bytes = 0L
+            for (value in serviceData.values) {
+                bytes += value.size
+                if (bytes > MAX_SCAN_RECORD_BYTES) return null
+            }
+            return serviceData.entries.associate { (key, value) -> key.uuid.toString().toUuid() to value.copyOf() }
         }
 
         /**

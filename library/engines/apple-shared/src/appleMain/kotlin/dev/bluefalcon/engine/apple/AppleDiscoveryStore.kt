@@ -1,7 +1,12 @@
 package dev.bluefalcon.engine.apple
 
 import kotlinx.coroutines.flow.*
+import dev.bluefalcon.core.Uuid
+import dev.bluefalcon.core.toUuid
 import platform.CoreBluetooth.CBAdvertisementDataLocalNameKey
+import platform.CoreBluetooth.CBAdvertisementDataServiceDataKey
+import platform.CoreBluetooth.CBUUID
+import platform.Foundation.NSData
 
 /** Bounds the library's retained discovery payload independently of native advertising format. */
 data class AppleDiscoveryStorageStatus(val retainedPeers: Int, val retainedPayloadBytes: Long, val rejectedDiscoveries: Long)
@@ -54,3 +59,23 @@ internal fun decodeAppleManufacturerData(length: ULong, copy: () -> ByteArray): 
     val companyId = (bytes[0].toInt() and 0xFF) or ((bytes[1].toInt() and 0xFF) shl 8)
     return mapOf(companyId to bytes.copyOfRange(2, bytes.size))
 }
+
+/**
+ * Reads `CBAdvertisementDataServiceDataKey`. Returns `null` when the payload exceeds the same
+ * bound used for manufacturer data, so the discovery is rejected before it is retained.
+ */
+internal fun decodeAppleServiceData(advertisementData: Map<Any?, *>): Map<Uuid, ByteArray>? {
+    val raw = advertisementData[CBAdvertisementDataServiceDataKey] as? Map<*, *> ?: return emptyMap()
+    var total = 0uL
+    for (value in raw.values) {
+        total += (value as? NSData)?.length ?: 0uL
+        if (total > MAX_APPLE_SERVICE_DATA_BYTES) return null
+    }
+    return raw.entries.mapNotNull { (key, value) ->
+        val uuid = (key as? CBUUID)?.toUuid() ?: return@mapNotNull null
+        val data = value as? NSData ?: return@mapNotNull null
+        uuid to data.toByteArray()
+    }.toMap()
+}
+
+private const val MAX_APPLE_SERVICE_DATA_BYTES = 4098uL

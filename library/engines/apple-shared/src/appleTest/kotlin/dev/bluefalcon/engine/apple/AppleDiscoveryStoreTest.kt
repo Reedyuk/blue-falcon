@@ -3,7 +3,10 @@ package dev.bluefalcon.engine.apple
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import kotlin.test.*
+import dev.bluefalcon.core.toUuid
 import platform.CoreBluetooth.CBAdvertisementDataLocalNameKey
+import platform.CoreBluetooth.CBAdvertisementDataServiceDataKey
+import platform.CoreBluetooth.CBUUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppleDiscoveryStoreTest {
@@ -23,6 +26,19 @@ class AppleDiscoveryStoreTest {
         assertEquals("Sensor-A1", decodeAppleLocalName(mapOf<Any?, Any?>(CBAdvertisementDataLocalNameKey to "Sensor-A1")))
         assertNull(decodeAppleLocalName(mapOf<Any?, Any?>(CBAdvertisementDataLocalNameKey to "")))
         assertNull(decodeAppleLocalName(mapOf<Any?, Any?>("kCBAdvDataIsConnectable" to 1)))
+    }
+    @Test fun serviceDataIsDecodedWithFullLengthUuidKeys() {
+        val decoded = decodeAppleServiceData(
+            mapOf<Any?, Any?>(
+                CBAdvertisementDataServiceDataKey to mapOf(CBUUID.UUIDWithString("FC82") to byteArrayOf(0x01, 0x08).toData())
+            )
+        )!!
+        assertContentEquals(byteArrayOf(0x01, 0x08), decoded["FC82".toUuid()])
+        assertEquals(emptyMap(), decodeAppleServiceData(mapOf<Any?, Any?>("kCBAdvDataIsConnectable" to 1)))
+    }
+    @Test fun oversizedServiceDataIsRejected() {
+        val oversized = mapOf(CBUUID.UUIDWithString("FC82") to ByteArray(4099).toData())
+        assertNull(decodeAppleServiceData(mapOf<Any?, Any?>(CBAdvertisementDataServiceDataKey to oversized)))
     }
     @Test fun discoveryChurnRejectsNewestAndAccountsPayloadBeforeRetention() {
         val store = store()

@@ -26,6 +26,8 @@ class AppleBluetoothPeripheral(
 
     override var advertisedLocalName: String? = null
 
+    override var serviceData: Map<Uuid, ByteArray> = emptyMap()
+
     /**
      * Updates the underlying native peripheral reference when CoreBluetooth provides
      * a new object instance for the same physical device (identified by UUID).

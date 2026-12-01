@@ -84,7 +84,10 @@ class AppleEngine(
     
     private val discovery = AppleDiscoveryStore<BluetoothPeripheral>(
         keyOf = { it.uuid },
-        payloadSize = { it.manufacturerData.values.sumOf { bytes -> bytes.size.toLong() } },
+        payloadSize = {
+            it.manufacturerData.values.sumOf { bytes -> bytes.size.toLong() } +
+                it.serviceData.values.sumOf { bytes -> bytes.size.toLong() }
+        },
         isPinned = { device ->
             val token = nativeConnectionOwnership.current(device.uuid)
             device is AppleBluetoothPeripheral && token != null &&
@@ -771,15 +774,21 @@ class AppleEngine(
             val uuid = peripheral.identifier.UUIDString
             val rssiValue = rssi.floatValue
             val mfData = parseManufacturerData(advertisementData) ?: run { discovery.reject(); return@callback }
+            val serviceData = decodeAppleServiceData(advertisementData) ?: run { discovery.reject(); return@callback }
             val localName = decodeAppleLocalName(advertisementData)
             val existing = discovery.valueFor(uuid) as? AppleBluetoothPeripheral
             if (existing != null) {
                 val retainedData = mfData.ifEmpty { existing.manufacturerData }
+                val retainedServiceData = serviceData.ifEmpty { existing.serviceData }
                 // CoreBluetooth can report the advertisement before the scan response that holds
                 // the name. A callback without a name keeps the last known name.
-                if (!discovery.put(existing, retainedData.values.sumOf { it.size.toLong() })) return@callback
+                val retainedBytes = retainedData.values.sumOf { it.size.toLong() } +
+                    retainedServiceData.values.sumOf { it.size.toLong() }
+                if (!discovery.put(existing, retainedBytes)) return@callback
                 existing.rssi = rssiValue
                 if (mfData.isNotEmpty()) existing.manufacturerData = mfData
+                // An advertisement without service data keeps the last value seen.
+                if (serviceData.isNotEmpty()) existing.serviceData = serviceData
                 if (localName != null) existing.advertisedLocalName = localName
                 if (!_rssiUpdates.tryEmit(uuid to rssiValue)) {
                     logger?.debug("Dropped RSSI update for $uuid (buffer full)")
@@ -788,8 +797,12 @@ class AppleEngine(
             } else {
                 val device = AppleBluetoothPeripheral(peripheral, rssiValue, mfData).apply {
                     advertisedLocalName = localName
+                    this.serviceData = serviceData
                 }
-                discovery.put(device, mfData.values.sumOf { it.size.toLong() })
+                discovery.put(
+                    device,
+                    mfData.values.sumOf { it.size.toLong() } + serviceData.values.sumOf { it.size.toLong() }
+                )
             }
         }
         }
@@ -820,7 +833,7 @@ class AppleEngine(
                 create = { AppleBluetoothPeripheral(peripheral, null) },
                 updateNativePeripheral = {},
             )
-            if (!discovery.put(device, device.manufacturerData.values.sumOf { it.size.toLong() }, evictInactive = true)) {
+            if (!discovery.put(device, device.retainedAdvertisementBytes(), evictInactive = true)) {
                 retirePeer(epoch, token, forced = false)
                 if (!_connectionStateUpdates.tryEmit(ConnectionStateUpdate(device, BluetoothPeripheralState.Disconnected))) {
                     logger?.warn("Dropped disconnect event for ${device.uuid} after discovery overflow (buffer full)")
@@ -1389,3 +1402,6 @@ private fun Int?.toCharacteristicWriteType() = when (this) {
 /** [ScanConfig] defaults keep the previous `AllowDuplicates = true` option. */
 internal fun ScanConfig.toAppleScanOptions(): Map<Any?, Any?> =
     mapOf(CBCentralManagerScanOptionAllowDuplicatesKey to allowDuplicates)
+
+private fun BluetoothPeripheral.retainedAdvertisementBytes(): Long =
+    manufacturerData.values.sumOf { it.size.toLong() } + serviceData.values.sumOf { it.size.toLong() }
