@@ -1015,9 +1015,10 @@ class AndroidEngine(
                     val manufacturer = extractManufacturerData(result) ?: run { peripheralRetention.reject(); return }
                     val localName = extractLocalName(result)
                     val serviceData = extractServiceData(result) ?: run { peripheralRetention.reject(); return }
-                    val retainedBytes = manufacturer.values.sumOf { it.size.toLong() } +
-                        serviceData.values.sumOf { it.size.toLong() } + advertisedServiceUUIDs.size * 16L
                     val existing = peripheralFor(device.address)
+                    val retainedServiceData = serviceData.ifEmpty { existing?.serviceData ?: emptyMap() }
+                    val retainedBytes = manufacturer.values.sumOf { it.size.toLong() } +
+                        retainedServiceData.values.sumOf { it.size.toLong() } + advertisedServiceUUIDs.size * 16L
                     if (!peripheralRetention.offer(device.address, existing ?: bluetoothPeripheral, retainedBytes.toInt())) return
                     bluetoothPeripheral.manufacturerData = manufacturer
                     bluetoothPeripheral.advertisedServiceUUIDs = advertisedServiceUUIDs
