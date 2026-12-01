@@ -38,6 +38,9 @@ class AndroidBluetoothPeripheral(val device: BluetoothDevice) : BluetoothPeriphe
     override var manufacturerData: Map<Int, ByteArray> = emptyMap()
 
     @Volatile
+    override var serviceData: Map<Uuid, ByteArray> = emptyMap()
+
+    @Volatile
     override var advertisedServiceUUIDs: List<Uuid> = emptyList()
 
     @Volatile

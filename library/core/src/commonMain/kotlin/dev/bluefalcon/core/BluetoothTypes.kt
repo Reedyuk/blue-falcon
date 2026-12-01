@@ -49,6 +49,17 @@ interface BluetoothPeripheral {
         get() = emptyMap()
 
     /**
+     * Service data advertised by this peripheral, keyed by service UUID. Populated from scan
+     * results; empty when not advertised or not yet scanned. A scan result that carries no
+     * service data keeps the last value seen, as scan responses can omit it.
+     *
+     * - Android: sourced from `ScanRecord.serviceData`
+     * - iOS/macOS: sourced from `CBAdvertisementDataServiceDataKey`
+     */
+    val serviceData: Map<Uuid, ByteArray>
+        get() = emptyMap()
+
+    /**
      * Service UUIDs advertised by this peripheral, gathered from every advertisement AD
      * structure that carries a service UUID: the complete/incomplete service UUID list *and*
      * the service data structure. Populated from scan results; empty when not advertised or
