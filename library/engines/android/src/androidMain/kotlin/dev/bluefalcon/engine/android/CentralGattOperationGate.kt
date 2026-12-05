@@ -46,7 +46,8 @@ internal fun interface CentralGattTimeoutScheduler {
 }
 
 internal class CentralGattOperationGate(
-    private val timeoutMillis: Long,
+    /** Watchdog per in-flight operation; `null` schedules none (`AndroidEngine.operationTimeout` is infinite). */
+    private val timeoutMillis: Long?,
     private val timeoutScheduler: CentralGattTimeoutScheduler,
     private val onBusy: () -> Unit = {},
     private val onReady: () -> Unit = {},
@@ -239,8 +240,8 @@ internal class CentralGattOperationGate(
             )
         }
 
-        operation.timeoutHandle = timeoutScheduler.schedule(timeoutMillis) {
-            onTimeout(operation)
+        operation.timeoutHandle = timeoutMillis?.let { delayMillis ->
+            timeoutScheduler.schedule(delayMillis) { onTimeout(operation) }
         }
         return PostActions()
     }

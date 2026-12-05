@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.time.Duration
 
 internal fun appleCharacteristicIdentity(
     serviceUuid: String?,
@@ -81,8 +82,11 @@ internal class AppleCentralWriteController(
     private val scope: CoroutineScope,
     internal val registry: AppleCentralOperationRegistry = AppleCentralOperationRegistry(),
     private val onQuarantine: suspend (AppleCentralConnectionKey) -> Unit = {},
-    private val scheduleTimeout: (suspend () -> Unit) -> kotlinx.coroutines.Job = { action ->
-        scope.launch { kotlinx.coroutines.delay(10_000L); action() }
+    /** See [AppleEngineConfiguration.operationTimeout]. [Duration.INFINITE] schedules no watchdog. */
+    operationTimeout: Duration = AppleEngineConfiguration.DEFAULT_OPERATION_TIMEOUT,
+    private val scheduleTimeout: (suspend () -> Unit) -> kotlinx.coroutines.Job? = { action ->
+        if (operationTimeout.isInfinite()) null
+        else scope.launch { kotlinx.coroutines.delay(operationTimeout); action() }
     },
 ) {
     private val mutex = Mutex()
