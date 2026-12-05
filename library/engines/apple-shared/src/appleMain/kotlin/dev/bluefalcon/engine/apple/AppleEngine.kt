@@ -122,7 +122,7 @@ class AppleEngine(
     )
     override val serviceDiscoveryUpdates: SharedFlow<ServiceDiscoveryUpdate> = _serviceDiscoveryUpdates
 
-    private val centralWriteController = AppleCentralWriteController(scope, onQuarantine = { connection ->
+    private val centralWriteController = AppleCentralWriteController(scope, operationTimeout = configuration.operationTimeout, onQuarantine = { connection ->
         val token = nativeConnectionOwnership.current(connection.peripheralUuid)
         if (token != null && token.operationOwner.value == connection) {
             retireRejectedCallback(token)

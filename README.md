@@ -126,6 +126,31 @@ txPowerLevel = AdvertiseTxPower.Low)`.
 
 Windows, JS and Raspberry Pi engines ignore `ScanConfig`.
 
+### GATT operation timeout (Android, iOS, macOS)
+
+The Android and Apple engines wait at most 10 seconds for the platform callback of a GATT
+operation. If it does not arrive, the operation fails and the engine disconnects the peripheral,
+so a lost callback cannot block the connection forever.
+
+Some operations take longer for a good reason. With a peripheral that requires passkey pairing,
+the first access to a protected attribute (often the first notification subscription) opens the
+system pairing dialog, and the callback only arrives after the user has typed the passkey. Raise
+the timeout for such peripherals:
+
+```kotlin
+val engine = IosEngine(AppleEngineConfiguration(operationTimeout = 40.seconds))
+val engine = AndroidEngine(context, operationTimeout = 40.seconds)
+```
+
+| Engine | Setting | Covers |
+|---|---|---|
+| `AppleEngine`, `IosEngine` | `AppleEngineConfiguration.operationTimeout` | reads, writes with response, notification subscription changes |
+| `AndroidEngine` | `operationTimeout` constructor parameter | every queued GATT operation (discovery, MTU, reads, writes, descriptor writes) |
+
+The default stays 10 seconds. `Duration.INFINITE` turns the watchdog off; an operation whose
+callback never arrives then stays pending until the peripheral disconnects. iOS cancels an
+unanswered pairing dialog itself after about 30 seconds.
+
 ## Peripheral / GATT Server (3.7.0+)
 
 The `blue-falcon-peripheral` module provides the BLE Peripheral role alongside the

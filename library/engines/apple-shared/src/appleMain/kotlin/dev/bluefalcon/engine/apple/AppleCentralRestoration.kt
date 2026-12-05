@@ -12,6 +12,8 @@ import platform.CoreBluetooth.CBCentralManagerScanOptionAllowDuplicatesKey
 import platform.CoreBluetooth.CBCentralManagerScanOptionSolicitedServiceUUIDsKey
 import platform.CoreBluetooth.CBUUID
 import platform.Foundation.NSNumber
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Configuration of the Apple central engine ([AppleEngine], `IosEngine`).
@@ -34,22 +36,51 @@ import platform.Foundation.NSNumber
  * - macOS does not support Core Bluetooth state restoration. The identifier has no effect there.
  *
  * `null` (the default) keeps the previous behaviour: no restoration.
+ *
+ * @property operationTimeout how long the engine waits for the Core Bluetooth callback of a read,
+ * a write with response or a notification subscription change. If the callback does not arrive in
+ * time, the operation fails and the connection is quarantined and disconnected (#290).
+ *
+ * The default is [DEFAULT_OPERATION_TIMEOUT] (10 seconds). Raise it when an operation can
+ * legitimately take longer. The main case is pairing: when the peripheral requires an encrypted
+ * link, the first access to a protected attribute (often the first notification subscription)
+ * makes iOS show the pairing dialog, and the callback only arrives after the user has entered
+ * the passkey. iOS itself cancels an unanswered pairing after about 30 seconds.
+ *
+ * [Duration.INFINITE] turns the watchdog off. An operation whose callback never arrives then
+ * stays pending until the peripheral disconnects or the engine is closed; cancelling the caller
+ * does not release it. Must be positive.
  */
 class AppleEngineConfiguration(
     val restorationIdentifier: String? = null,
+    val operationTimeout: Duration = DEFAULT_OPERATION_TIMEOUT,
 ) {
+    /** Keeps the constructor from before [operationTimeout] existed, also for Swift callers. */
+    constructor(restorationIdentifier: String?) : this(restorationIdentifier, DEFAULT_OPERATION_TIMEOUT)
+
     init {
         require(restorationIdentifier == null || restorationIdentifier.isNotBlank()) {
             "Restoration identifier must not be blank"
         }
+        require(operationTimeout.isPositive()) {
+            "Operation timeout must be positive, was $operationTimeout"
+        }
     }
 
     override fun equals(other: Any?): Boolean =
-        other is AppleEngineConfiguration && other.restorationIdentifier == restorationIdentifier
+        other is AppleEngineConfiguration &&
+            other.restorationIdentifier == restorationIdentifier &&
+            other.operationTimeout == operationTimeout
 
-    override fun hashCode(): Int = restorationIdentifier.hashCode()
+    override fun hashCode(): Int = restorationIdentifier.hashCode() * 31 + operationTimeout.hashCode()
 
-    override fun toString(): String = "AppleEngineConfiguration(restorationIdentifier=$restorationIdentifier)"
+    override fun toString(): String =
+        "AppleEngineConfiguration(restorationIdentifier=$restorationIdentifier, operationTimeout=$operationTimeout)"
+
+    companion object {
+        /** Default for [operationTimeout]. */
+        val DEFAULT_OPERATION_TIMEOUT: Duration = 10.seconds
+    }
 }
 
 /**
