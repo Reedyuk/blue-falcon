@@ -169,6 +169,7 @@ class BlueFalconLifecycleTest {
         assertFailsWith<IllegalStateException> { client.writeCharacteristic(peer, characteristic, byteArrayOf(1), CharacteristicWriteType.WithResponse) }
         assertFailsWith<IllegalStateException> { client.clearPeripherals() }
         assertFailsWith<IllegalStateException> { client.requestConnectionPriority(peer, ConnectionPriority.High) }
+        assertFailsWith<IllegalStateException> { client.requestConnectionPriorityWithResult(peer, ConnectionPriority.High) }
         assertFailsWith<IllegalStateException> { client.refreshGattCache(peer) }
         assertFailsWith<IllegalStateException> { client.connectionStateFlow(peer) }
         assertFailsWith<IllegalStateException> { client.plugins.install(NoopPlugin()) }
