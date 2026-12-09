@@ -4,6 +4,14 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
+/**
+ * @property disconnectConfirmationTimeout How long [PeripheralSession.disconnect] waits for the
+ *   platform to report that the connection closed, on platforms that report it (Android). If the
+ *   report does not come in time, `disconnect` returns [DisconnectResult.Failed] with a
+ *   [PeripheralDisconnectTimeoutException] and the session stays [SessionState.Active]: the
+ *   connection is still up, for example because another app's GATT server holds the same link.
+ *   Default 5 seconds.
+ */
 data class PeripheralConfig(
     val advertiseConfig: AdvertiseConfig,
     val responseDeadline: Duration = 30.seconds,
@@ -12,7 +20,23 @@ data class PeripheralConfig(
     // "bluetooth-peripheral" in UIBackgroundModes, otherwise CBPeripheralManager
     // state restoration crashes with NSInternalInconsistencyException at launch.
     val restorationIdentifier: String? = null,
+    val disconnectConfirmationTimeout: Duration = 5.seconds,
 ) {
+    /** Keeps the previous JVM constructor signature for callers compiled against older releases. */
+    @Deprecated("Binary compatibility only", level = DeprecationLevel.HIDDEN)
+    constructor(
+        advertiseConfig: AdvertiseConfig,
+        responseDeadline: Duration,
+        inactiveSessionTimeout: Duration,
+        restorationIdentifier: String?,
+    ) : this(
+        advertiseConfig = advertiseConfig,
+        responseDeadline = responseDeadline,
+        inactiveSessionTimeout = inactiveSessionTimeout,
+        restorationIdentifier = restorationIdentifier,
+        disconnectConfirmationTimeout = 5.seconds,
+    )
+
     init {
         require(responseDeadline > Duration.ZERO && responseDeadline.isFinite()) {
             "Response deadline must be positive and finite"
@@ -22,6 +46,9 @@ data class PeripheralConfig(
         }
         require(restorationIdentifier == null || restorationIdentifier.isNotBlank()) {
             "Restoration identifier must not be blank"
+        }
+        require(disconnectConfirmationTimeout > Duration.ZERO && disconnectConfirmationTimeout.isFinite()) {
+            "Disconnect confirmation timeout must be positive and finite"
         }
     }
 }

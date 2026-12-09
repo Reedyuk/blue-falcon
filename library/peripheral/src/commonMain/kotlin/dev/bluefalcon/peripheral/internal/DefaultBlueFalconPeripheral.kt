@@ -501,6 +501,8 @@ internal class DefaultBlueFalconPeripheral(
                 token = token,
                 parentJob = managerJob,
                 maximumUpdateValueLength = maximumUpdateValueLength,
+                disconnectConfirmationTimeout = activeConfig?.disconnectConfirmationTimeout
+                    ?.takeIf { capabilities.connectionLifecycleVisibility },
             )
             sessionRegistry[sessionId] = session
             publishSessions()
