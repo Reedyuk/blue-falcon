@@ -24,16 +24,38 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Android implementation of BlueFalconEngine using Android BLE APIs.
  * Provides full BLE support including bonding, L2CAP, connection priority, and GATT operations.
+ *
+ * @param operationTimeout how long the engine waits for the callback of a single GATT operation
+ * (service discovery, MTU request, read, write, descriptor write such as a notification
+ * subscription). If the callback does not arrive in time, the operation fails and the connection
+ * is disconnected, because Android offers no way to tell a late callback from the next one.
+ * The default is [DEFAULT_OPERATION_TIMEOUT] (10 seconds). Raise it when an operation can
+ * legitimately take longer, for example when the first access to a protected attribute starts
+ * passkey pairing and the callback only arrives after the user has entered the passkey.
+ * [Duration.INFINITE] turns the watchdog off: an operation whose callback never arrives then
+ * blocks the connection's GATT queue until the peripheral disconnects. Must be positive.
  */
 class AndroidEngine(
     internal val context: Context,
     private val logger: Logger? = null,
-    private val autoDiscoverAllServicesAndCharacteristics: Boolean = true
+    private val autoDiscoverAllServicesAndCharacteristics: Boolean = true,
+    operationTimeout: Duration = DEFAULT_OPERATION_TIMEOUT,
 ) : ClosableBlueFalconEngine {
+
+    /** Keeps the constructor from before `operationTimeout` existed, also for Java callers. */
+    constructor(
+        context: Context,
+        logger: Logger?,
+        autoDiscoverAllServicesAndCharacteristics: Boolean,
+    ) : this(context, logger, autoDiscoverAllServicesAndCharacteristics, DEFAULT_OPERATION_TIMEOUT)
+
+    private val gattOperationTimeoutMillis: Long? = gattOperationWatchdogMillis(operationTimeout)
     
     /**
      * Engine work runs off the main thread, consistent with every other platform
@@ -1273,7 +1295,7 @@ class AndroidEngine(
             generation: Long,
         ): CentralGattOperationGate =
             CentralGattOperationGate(
-                timeoutMillis = GATT_OPERATION_TIMEOUT_MS,
+                timeoutMillis = gattOperationTimeoutMillis,
                 timeoutScheduler = CentralGattTimeoutScheduler { delayMillis, onTimeout ->
                     val timeout = Runnable {
                         lifetime.withOpen { onTimeout() }
@@ -1640,12 +1662,22 @@ class AndroidEngine(
             java.util.UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
         /**
-         * Watchdog timeout for a single in-flight GATT operation. If its callback never arrives (the
-         * stack occasionally drops one), the connection is quarantined and disconnected after this
-         * delay. Comfortably longer than any normal read/write/discover/MTU exchange.
+         * Default watchdog timeout for a single in-flight GATT operation (see the `operationTimeout`
+         * constructor parameter). If its callback never arrives (the stack occasionally drops one),
+         * the connection is quarantined and disconnected after this delay. Comfortably longer than
+         * any normal read/write/discover/MTU exchange.
          */
-        private const val GATT_OPERATION_TIMEOUT_MS = 10_000L
+        val DEFAULT_OPERATION_TIMEOUT: Duration = 10.seconds
     }
+}
+
+/**
+ * Converts the engine's `operationTimeout` into the operation gate's watchdog delay: `null` for
+ * [Duration.INFINITE] (no watchdog), otherwise whole milliseconds, at least one.
+ */
+internal fun gattOperationWatchdogMillis(operationTimeout: Duration): Long? {
+    require(operationTimeout.isPositive()) { "Operation timeout must be positive, was $operationTimeout" }
+    return if (operationTimeout.isInfinite()) null else operationTimeout.inWholeMilliseconds.coerceAtLeast(1)
 }
 
 private const val AD_TYPE_SHORTENED_LOCAL_NAME = 0x08

@@ -597,6 +597,65 @@ class CentralGattOperationGateTest {
         assertTrue(scheduler.allCancelled)
     }
 
+    @Test
+    fun `configured watchdog delay reaches the timeout scheduler`() {
+        val scheduler = FakeTimeoutScheduler()
+        val gate = CentralGattOperationGate(
+            timeoutMillis = 40_000,
+            timeoutScheduler = scheduler,
+        )
+
+        gate.trySubmitTyped(key(generation = 1), "subscribe", { true }) {}
+
+        assertEquals(listOf(40_000L), scheduler.scheduledDelays)
+    }
+
+    @Test
+    fun `disabled watchdog schedules no timeout and completes from the callback`() {
+        val scheduler = FakeTimeoutScheduler()
+        val outcomes = mutableListOf<CentralGattOperationOutcome>()
+        var poisonedCount = 0
+        val gate = CentralGattOperationGate(
+            timeoutMillis = null,
+            timeoutScheduler = scheduler,
+            onPoisoned = { poisonedCount += 1 },
+        )
+        val subscription = key(generation = 1)
+
+        assertTrue(gate.trySubmitTyped(subscription, "subscribe", { true }, outcomes::add))
+
+        assertEquals(0, scheduler.scheduledCount)
+        assertFalse(gate.isIdle)
+        assertTrue(gate.complete(subscription, status = 0, successful = true))
+        assertEquals(
+            listOf<CentralGattOperationOutcome>(CentralGattOperationOutcome.Success(status = 0)),
+            outcomes,
+        )
+        assertEquals(0, poisonedCount)
+        assertTrue(gate.isIdle)
+    }
+
+    @Test
+    fun `disabled watchdog leaves a lost callback pending until disconnect`() {
+        val scheduler = FakeTimeoutScheduler()
+        val outcomes = mutableListOf<CentralGattOperationOutcome>()
+        val gate = CentralGattOperationGate(
+            timeoutMillis = null,
+            timeoutScheduler = scheduler,
+        )
+        val lost = key(generation = 1)
+        gate.trySubmitTyped(lost, "subscribe", { true }, outcomes::add)
+
+        assertFalse(gate.trySubmitTyped(key(generation = 1, identity = "next"), "next", { true }) {})
+        gate.disconnect()
+
+        assertEquals(
+            listOf<CentralGattOperationOutcome>(CentralGattOperationOutcome.Disconnected),
+            outcomes,
+        )
+        assertEquals(0, scheduler.scheduledCount)
+    }
+
     private fun key(
         generation: Long,
         identity: String = "characteristic",
@@ -610,6 +669,8 @@ class CentralGattOperationGateTest {
         private val scheduled = ArrayDeque<Scheduled>()
 
         val scheduledCount: Int get() = scheduled.size
+
+        val scheduledDelays: List<Long> get() = scheduled.map { it.delayMillis }
 
         val allCancelled: Boolean
             get() = scheduled.all { it.cancelled }
