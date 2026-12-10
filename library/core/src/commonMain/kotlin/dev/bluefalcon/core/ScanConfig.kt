@@ -41,17 +41,33 @@ data class ScanConfig(
     val allowDuplicates: Boolean = true,
     val platformServiceFilter: Boolean = false,
 ) {
-    /** Keeps the previous JVM constructor signature for callers compiled against older releases. */
+    /**
+     * Keeps the 3.8 constructor for callers compiled against it. The default values keep its
+     * synthetic default-arguments constructor, which call sites that omit arguments link to.
+     */
     @Deprecated("Binary compatibility only", level = DeprecationLevel.HIDDEN)
     constructor(
-        mode: ScanMode,
-        reportDelay: Duration,
-        allowDuplicates: Boolean,
+        mode: ScanMode = ScanMode.LowLatency,
+        reportDelay: Duration = Duration.ZERO,
+        allowDuplicates: Boolean = true,
     ) : this(
         mode = mode,
         reportDelay = reportDelay,
         allowDuplicates = allowDuplicates,
         platformServiceFilter = false,
+    )
+
+    /** Keeps the 3.8 `copy` for callers compiled against it. */
+    @Deprecated("Binary compatibility only", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        mode: ScanMode = this.mode,
+        reportDelay: Duration = this.reportDelay,
+        allowDuplicates: Boolean = this.allowDuplicates,
+    ): ScanConfig = copy(
+        mode = mode,
+        reportDelay = reportDelay,
+        allowDuplicates = allowDuplicates,
+        platformServiceFilter = platformServiceFilter,
     )
 
     init {
