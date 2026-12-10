@@ -188,6 +188,18 @@ interface BlueFalconEngine {
      * Request a connection priority change (Android-specific, no-op on other platforms)
      */
     fun requestConnectionPriority(peripheral: BluetoothPeripheral, priority: ConnectionPriority)
+
+    /**
+     * Request a connection priority change and report whether the platform took it.
+     *
+     * Engines without a connection priority API leave the default, which requests nothing and
+     * returns [ConnectionPriorityResult.Unsupported]. An engine that implements
+     * [requestConnectionPriority] should also override this function.
+     */
+    fun requestConnectionPriorityWithResult(
+        peripheral: BluetoothPeripheral,
+        priority: ConnectionPriority,
+    ): ConnectionPriorityResult = ConnectionPriorityResult.Unsupported
     
     /**
      * Discover services on a connected peripheral

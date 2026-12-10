@@ -127,6 +127,17 @@ class FakeBlueFalconEngine : BlueFalconEngine {
     override fun requestConnectionPriority(peripheral: BluetoothPeripheral, priority: ConnectionPriority) {
         // No-op for testing
     }
+
+    var connectionPriorityResult: ConnectionPriorityResult = ConnectionPriorityResult.Requested
+    var lastConnectionPriority: ConnectionPriority? = null
+
+    override fun requestConnectionPriorityWithResult(
+        peripheral: BluetoothPeripheral,
+        priority: ConnectionPriority,
+    ): ConnectionPriorityResult {
+        lastConnectionPriority = priority
+        return connectionPriorityResult
+    }
     
     override suspend fun discoverServices(peripheral: BluetoothPeripheral, serviceUUIDs: List<Uuid>) {
         // No-op for testing

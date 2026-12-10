@@ -44,6 +44,37 @@ enum class ConnectionPriority {
 }
 
 /**
+ * The outcome of [BlueFalconEngine.requestConnectionPriorityWithResult]. It tells whether the
+ * platform took the request, not whether the controller changed the connection parameters: Android
+ * reports the new parameters later, and the central may refuse them.
+ */
+sealed interface ConnectionPriorityResult {
+    /** The platform took the request. Android: `BluetoothGatt.requestConnectionPriority` returned `true`. */
+    data object Requested : ConnectionPriorityResult
+
+    /**
+     * The platform refused the request and nothing changed. Android:
+     * `BluetoothGatt.requestConnectionPriority` returned `false`, for example while another GATT
+     * operation was in flight. The caller may retry.
+     */
+    data object Rejected : ConnectionPriorityResult
+
+    /** The engine has no current connection to the peripheral. */
+    data object Disconnected : ConnectionPriorityResult
+
+    /**
+     * The platform has no API for connection priority, so nothing was requested. iOS, macOS,
+     * Windows, Web Bluetooth and Raspberry Pi return this.
+     */
+    data object Unsupported : ConnectionPriorityResult
+
+    /** The platform threw, for example a `SecurityException` without `BLUETOOTH_CONNECT`. */
+    data class Failed(
+        val cause: Throwable?,
+    ) : ConnectionPriorityResult
+}
+
+/**
  * Bond state for peripheral pairing
  */
 enum class BlueFalconBondState {

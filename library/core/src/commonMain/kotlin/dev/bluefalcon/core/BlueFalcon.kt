@@ -436,6 +436,17 @@ class BlueFalcon(
     fun requestConnectionPriority(peripheral: BluetoothPeripheral, priority: ConnectionPriority) {
         synchronous { engine.requestConnectionPriority(peripheral, priority) }
     }
+
+    /**
+     * Request connection priority and report whether the platform took the request. Android
+     * returns [ConnectionPriorityResult.Requested] or [ConnectionPriorityResult.Rejected] from
+     * `BluetoothGatt.requestConnectionPriority`; platforms without the API return
+     * [ConnectionPriorityResult.Unsupported].
+     */
+    fun requestConnectionPriorityWithResult(
+        peripheral: BluetoothPeripheral,
+        priority: ConnectionPriority,
+    ): ConnectionPriorityResult = synchronous { engine.requestConnectionPriorityWithResult(peripheral, priority) }
     
     /**
      * Discover services

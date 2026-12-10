@@ -169,6 +169,25 @@ Request connection priority change (Android only, no-op on other platforms).
 
 **Priority levels**: `Balanced`, `High`, `LowPower`
 
+```kotlin
+fun requestConnectionPriorityWithResult(
+    peripheral: BluetoothPeripheral,
+    priority: ConnectionPriority
+): ConnectionPriorityResult
+```
+
+The same request, with the platform's answer:
+
+| Result | Meaning |
+|---|---|
+| `Requested` | Android's `BluetoothGatt.requestConnectionPriority` returned `true` |
+| `Rejected` | Android returned `false` (for example another GATT operation was in flight); nothing changed |
+| `Disconnected` | No current connection to the peripheral |
+| `Unsupported` | The platform has no connection priority API (iOS, macOS, Windows, JS, Raspberry Pi); nothing was requested |
+| `Failed` | The platform threw, for example a `SecurityException` |
+
+`Requested` means Android took the request, not that the connection parameters changed.
+
 ##### Service Discovery
 
 ```kotlin
