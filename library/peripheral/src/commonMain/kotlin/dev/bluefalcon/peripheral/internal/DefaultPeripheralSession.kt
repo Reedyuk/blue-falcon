@@ -4,6 +4,7 @@ import dev.bluefalcon.peripheral.DisconnectResult
 import dev.bluefalcon.peripheral.GattCharacteristicId
 import dev.bluefalcon.peripheral.NotificationMode
 import dev.bluefalcon.peripheral.NotificationResult
+import dev.bluefalcon.peripheral.PeripheralDisconnectTimeoutException
 import dev.bluefalcon.peripheral.PeripheralSession
 import dev.bluefalcon.peripheral.PeripheralSessionId
 import dev.bluefalcon.peripheral.SessionState
@@ -19,9 +20,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration
 
 internal class DefaultPeripheralSession(
     override val id: PeripheralSessionId,
@@ -29,6 +33,8 @@ internal class DefaultPeripheralSession(
     internal val token: BackendSessionToken = BackendSessionToken(id),
     parentJob: Job,
     maximumUpdateValueLength: Int?,
+    /** How long [disconnect] waits for the platform's closure report; null where none comes. */
+    private val disconnectConfirmationTimeout: Duration? = null,
 ) : PeripheralSession {
 
     private val stateMutex = Mutex()
@@ -110,7 +116,7 @@ internal class DefaultPeripheralSession(
         }
             ?: return DisconnectResult.AlreadyDisconnected
         operation.start()
-        return try {
+        val result = try {
             operation.await()
         } catch (cause: CancellationException) {
             if (mutableState.value != SessionState.Active || !token.isCurrent()) {
@@ -120,6 +126,23 @@ internal class DefaultPeripheralSession(
             }
         } finally {
             operation.cancel()
+        }
+        return confirmClosure(result)
+    }
+
+    /**
+     * A backend answers [DisconnectResult.Disconnected] once the platform took the request (Android:
+     * `BluetoothGattServer.cancelConnection`). Where the platform reports closure, wait for that
+     * report outside the operation lock, so the result matches [state].
+     */
+    private suspend fun confirmClosure(result: DisconnectResult): DisconnectResult {
+        if (result != DisconnectResult.Disconnected) return result
+        val timeout = disconnectConfirmationTimeout ?: return result
+        withTimeoutOrNull(timeout) { mutableState.first { it != SessionState.Active } }
+        return if (mutableState.value != SessionState.Active) {
+            result
+        } else {
+            DisconnectResult.Failed(PeripheralDisconnectTimeoutException(id, timeout))
         }
     }
 
