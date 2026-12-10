@@ -72,3 +72,4 @@ ADRs can have the following statuses:
 - [ADR 0014: Suspend `readCharacteristic` Until the Value Is Actually Received](0014-suspending-characteristic-reads.md) - **✅ Implemented** - 2026-09-09
 - [ADR 0015: Add an Observable Central Command Queue Plugin](0015-observable-central-command-queue.md) - **✅ Implemented** - 2026-10-01
 - [ADR 0016: Peripheral-Role L2CAP CoC Server](0016-peripheral-l2cap-coc-server.md) - **Proposed** - 2026-11-25
+- [ADR 0017: Expose Android's Answers for Scan Filtering, Connection Priority and Peripheral Disconnect](0017-expose-android-platform-answers.md) - **Proposed** - 2026-12-10
