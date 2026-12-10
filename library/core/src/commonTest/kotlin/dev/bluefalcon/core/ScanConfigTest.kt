@@ -25,6 +25,17 @@ class ScanConfigTest {
         assertEquals(ScanMode.LowLatency, config.mode)
         assertEquals(Duration.ZERO, config.reportDelay)
         assertTrue(config.allowDuplicates)
+        assertFalse(config.platformServiceFilter)
+    }
+
+    @Test
+    fun platformServiceFilterReachesTheConfiguredEngineEntryPoint() = runTest {
+        val engine = FakeBlueFalconEngine()
+        val filters = listOf(ServiceFilter("180D".toUuid()))
+
+        BlueFalcon(engine).scan(filters, ScanConfig(platformServiceFilter = true))
+
+        assertEquals(ScanConfig(platformServiceFilter = true), engine.lastScanConfig)
     }
 
     @Test
