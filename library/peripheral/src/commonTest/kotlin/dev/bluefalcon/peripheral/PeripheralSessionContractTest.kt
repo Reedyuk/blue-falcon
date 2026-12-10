@@ -18,9 +18,14 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PeripheralSessionContractTest {
@@ -91,9 +96,93 @@ class PeripheralSessionContractTest {
         backend.openSession(SessionId)
         runCurrent()
         val session = peripheral.sessions.value.single()
+        backend.closeSessionOnDisconnect = true
 
         assertEquals(DisconnectResult.Disconnected, session.disconnect())
         assertEquals(listOf(SessionId), backend.disconnectSessionIds)
+        assertTrue(session.state.value != SessionState.Active)
+    }
+
+    @Test
+    fun disconnectReturnsOnlyAfterThePlatformReportsClosure() = runTest {
+        val (backend, peripheral) = startedPeripheral()
+        backend.openSession(SessionId)
+        runCurrent()
+        val session = peripheral.sessions.value.single()
+
+        val result = async { session.disconnect() }
+        advanceTimeBy(1.seconds)
+        runCurrent()
+        assertFalse(result.isCompleted)
+        assertEquals(SessionState.Active, session.state.value)
+
+        backend.closeSession(SessionId)
+        runCurrent()
+
+        assertEquals(DisconnectResult.Disconnected, result.await())
+        assertEquals(SessionState.Closed, session.state.value)
+    }
+
+    @Test
+    fun disconnectWithoutClosureReportFailsAndKeepsTheSessionActive() = runTest {
+        val (backend, peripheral) = startedPeripheral(
+            PeripheralConfig(AdvertiseConfig(), disconnectConfirmationTimeout = 2.seconds),
+        )
+        backend.openSession(SessionId)
+        runCurrent()
+        val session = peripheral.sessions.value.single()
+
+        val result = async { session.disconnect() }
+        advanceTimeBy(2.seconds + 1.milliseconds)
+        runCurrent()
+
+        val failure = assertIs<DisconnectResult.Failed>(result.await())
+        val timeout = assertIs<PeripheralDisconnectTimeoutException>(failure.cause)
+        assertEquals(SessionId, timeout.sessionId)
+        assertEquals(2.seconds, timeout.timeout)
+        assertEquals(SessionState.Active, session.state.value)
+        assertSame(session, peripheral.sessions.value.single())
+        assertEquals(
+            NotificationResult.Sent,
+            session.notify(CharacteristicId, byteArrayOf(1)),
+        )
+    }
+
+    @Test
+    fun disconnectDoesNotWaitWhereThePlatformReportsNoClosure() = runTest {
+        val backend = FakePeripheralBackend(capabilities = NoLifecycleCapabilities)
+        val peripheral = DefaultBlueFalconPeripheral(backend, coroutineContext)
+        peripheral.start(PeripheralConfig(AdvertiseConfig()))
+        backend.openSession(SessionId)
+        runCurrent()
+        val session = peripheral.sessions.value.single()
+
+        assertEquals(DisconnectResult.Disconnected, session.disconnect())
+        assertEquals(SessionState.Active, session.state.value)
+    }
+
+    @Test
+    fun failedDisconnectRequestDoesNotWait() = runTest {
+        val (backend, peripheral) = startedPeripheral()
+        backend.openSession(SessionId)
+        runCurrent()
+        val session = peripheral.sessions.value.single()
+        val cause = IllegalStateException("refused")
+        backend.disconnectResult = DisconnectResult.Failed(cause)
+
+        assertEquals(DisconnectResult.Failed(cause), session.disconnect())
+        assertEquals(SessionState.Active, session.state.value)
+    }
+
+    @Test
+    fun disconnectConfirmationTimeoutMustBePositiveAndFinite() {
+        assertFailsWith<IllegalArgumentException> {
+            PeripheralConfig(AdvertiseConfig(), disconnectConfirmationTimeout = Duration.ZERO)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            PeripheralConfig(AdvertiseConfig(), disconnectConfirmationTimeout = Duration.INFINITE)
+        }
+        assertEquals(5.seconds, PeripheralConfig(AdvertiseConfig()).disconnectConfirmationTimeout)
     }
 
     @Test
@@ -356,15 +445,28 @@ class PeripheralSessionContractTest {
         assertEquals(SessionState.Closed, session.state.value)
     }
 
-    private suspend fun kotlinx.coroutines.test.TestScope.startedPeripheral():
-        Pair<FakePeripheralBackend, DefaultBlueFalconPeripheral> {
+    private suspend fun kotlinx.coroutines.test.TestScope.startedPeripheral(
+        config: PeripheralConfig = PeripheralConfig(AdvertiseConfig()),
+    ): Pair<FakePeripheralBackend, DefaultBlueFalconPeripheral> {
         val backend = FakePeripheralBackend()
         val peripheral = DefaultBlueFalconPeripheral(backend, coroutineContext)
-        peripheral.start(PeripheralConfig(AdvertiseConfig()))
+        peripheral.start(config)
         return backend to peripheral
     }
 
     private companion object {
+        val NoLifecycleCapabilities = PeripheralCapabilities(
+            localGattServer = true,
+            connectableAdvertising = true,
+            multiCentral = true,
+            targetedNotifications = true,
+            notificationReadiness = true,
+            maximumUpdateValueLength = true,
+            forcedDisconnect = true,
+            connectionLifecycleVisibility = false,
+            preparedWrites = true,
+            stateRestoration = false,
+        )
         val SessionId = PeripheralSessionId("central-1")
         val OtherSessionId = PeripheralSessionId("central-2")
         val CharacteristicId = GattCharacteristicId(

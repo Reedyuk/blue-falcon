@@ -1,4 +1,4 @@
-# ADR 0017: Configurable GATT Operation Timeout on the Android and Apple Engines
+# ADR 0018: Configurable GATT Operation Timeout on the Android and Apple Engines
 
 **Status:** Proposed
 

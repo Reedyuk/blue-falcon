@@ -51,6 +51,11 @@ internal interface PeripheralBackend {
     suspend fun disconnect(token: BackendSessionToken): DisconnectResult =
         if (token.isCurrent()) disconnect(token.sessionId) else DisconnectResult.AlreadyDisconnected
 
+    /**
+     * Asks the platform to drop the connection. [DisconnectResult.Disconnected] means the platform
+     * took the request; on a backend with connection lifecycle visibility the session closes on
+     * the platform's later report, and [DefaultPeripheralSession.disconnect] waits for it.
+     */
     suspend fun disconnect(sessionId: PeripheralSessionId): DisconnectResult
 
     /**

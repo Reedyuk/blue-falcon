@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.ParcelUuid
 import android.os.Handler
 import android.os.Looper
 import dev.bluefalcon.core.*
@@ -225,7 +226,13 @@ class AndroidEngine(
             // more lenient behaviour of CoreBluetooth (macOS/iOS) we always scan unfiltered at the
             // platform level and apply [ServiceFilter] matching in software against every advertised
             // service UUID we can observe (see [matchesActiveFilters]).
-            val scanFilters: List<ScanFilter> = listOf(ScanFilter.Builder().build())
+            // [ScanConfig.platformServiceFilter] opts in to platform service UUID filters, which
+            // Android keeps running with the screen off; software matching still applies.
+            val scanFilters: List<ScanFilter> = config.toAndroidScanFilterServiceUuids(filters).map { uuid ->
+                val builder = ScanFilter.Builder()
+                if (uuid != null) builder.setServiceUuid(ParcelUuid.fromString(uuid))
+                builder.build()
+            }
 
             val settingsSpec = config.toAndroidScanSettings()
             val settings = ScanSettings.Builder()
@@ -1702,6 +1709,18 @@ internal fun parseAdvertisedLocalName(raw: ByteArray): String? {
 
 /** Framework-independent `ScanSettings` values, so the mapping is unit-testable. */
 internal data class AndroidScanSettings(val scanMode: Int, val reportDelayMillis: Long)
+
+/**
+ * The service UUID of each platform `ScanFilter` the scan passes to Android, `null` for an empty
+ * filter. Without [ScanConfig.platformServiceFilter], or without service filters, this is one empty
+ * filter: the unfiltered platform scan of issue #222.
+ */
+internal fun ScanConfig.toAndroidScanFilterServiceUuids(filters: List<ServiceFilter>): List<String?> =
+    if (platformServiceFilter && filters.isNotEmpty()) {
+        filters.map { it.uuid.toString() }.distinct()
+    } else {
+        listOf(null)
+    }
 
 /** [ScanConfig] defaults map to the previous hardcoded `SCAN_MODE_LOW_LATENCY` and no batching. */
 internal fun ScanConfig.toAndroidScanSettings(): AndroidScanSettings = AndroidScanSettings(

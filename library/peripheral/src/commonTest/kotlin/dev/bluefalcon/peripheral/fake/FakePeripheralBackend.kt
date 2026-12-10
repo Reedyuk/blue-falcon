@@ -35,6 +35,9 @@ internal class FakePeripheralBackend(
     val startConfigs = mutableListOf<PeripheralConfig>()
     var notificationResult: NotificationResult = NotificationResult.Sent
     var disconnectResult: DisconnectResult = DisconnectResult.Disconnected
+
+    /** Reports the connection closed as soon as a disconnect is requested, like a fast platform callback. */
+    var closeSessionOnDisconnect = false
     var mutateNotificationInput = false
     var lastNotificationSessionId: PeripheralSessionId? = null
         private set
@@ -99,6 +102,9 @@ internal class FakePeripheralBackend(
         sessionId: PeripheralSessionId,
     ): DisconnectResult {
         disconnectSessionIds += sessionId
+        if (closeSessionOnDisconnect && disconnectResult == DisconnectResult.Disconnected) {
+            closeSession(sessionId)
+        }
         return disconnectResult
     }
 

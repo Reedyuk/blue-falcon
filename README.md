@@ -111,6 +111,8 @@ example for duty cycling between foreground and background:
 ```kotlin
 blueFalcon.scan(config = ScanConfig(mode = ScanMode.LowPower))          // background
 blueFalcon.scan(config = ScanConfig(reportDelay = 5.seconds))           // Android batch scan
+blueFalcon.scan(listOf(ServiceFilter(serviceUuid)),
+    config = ScanConfig(platformServiceFilter = true))                   // Android scan with the screen off
 ```
 
 Peripheral advertising takes `AdvertiseConfig(advertiseMode = AdvertiseMode.LowPower,
@@ -121,6 +123,7 @@ txPowerLevel = AdvertiseTxPower.Low)`.
 | `ScanConfig.mode` | `LowLatency` | `ScanSettings.setScanMode` | Ignored (OS controls the duty cycle) |
 | `ScanConfig.reportDelay` | `0` | `setReportDelay`; needs offloaded batching support | Ignored |
 | `ScanConfig.allowDuplicates` | `true` | Ignored (Android reports every advertisement) | `CBCentralManagerScanOptionAllowDuplicatesKey` |
+| `ScanConfig.platformServiceFilter` | `false` | One `ScanFilter.setServiceUuid` per `ServiceFilter`; misses devices that put the UUID only in service data (#222) | Ignored (Core Bluetooth always filters by service) |
 | `AdvertiseConfig.advertiseMode` | `Balanced` | `AdvertiseSettings.setAdvertiseMode` | Ignored |
 | `AdvertiseConfig.txPowerLevel` | `Medium` | `AdvertiseSettings.setTxPowerLevel` | Ignored |
 
