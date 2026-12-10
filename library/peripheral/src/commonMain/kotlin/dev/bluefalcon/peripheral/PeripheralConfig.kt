@@ -22,19 +22,37 @@ data class PeripheralConfig(
     val restorationIdentifier: String? = null,
     val disconnectConfirmationTimeout: Duration = 5.seconds,
 ) {
-    /** Keeps the previous JVM constructor signature for callers compiled against older releases. */
+    /**
+     * Keeps the 3.8 constructor for callers compiled against it. The default values keep its
+     * synthetic default-arguments constructor, which call sites that omit arguments link to.
+     */
     @Deprecated("Binary compatibility only", level = DeprecationLevel.HIDDEN)
     constructor(
         advertiseConfig: AdvertiseConfig,
-        responseDeadline: Duration,
-        inactiveSessionTimeout: Duration,
-        restorationIdentifier: String?,
+        responseDeadline: Duration = 30.seconds,
+        inactiveSessionTimeout: Duration = 5.minutes,
+        restorationIdentifier: String? = null,
     ) : this(
         advertiseConfig = advertiseConfig,
         responseDeadline = responseDeadline,
         inactiveSessionTimeout = inactiveSessionTimeout,
         restorationIdentifier = restorationIdentifier,
         disconnectConfirmationTimeout = 5.seconds,
+    )
+
+    /** Keeps the 3.8 `copy` for callers compiled against it. */
+    @Deprecated("Binary compatibility only", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        advertiseConfig: AdvertiseConfig = this.advertiseConfig,
+        responseDeadline: Duration = this.responseDeadline,
+        inactiveSessionTimeout: Duration = this.inactiveSessionTimeout,
+        restorationIdentifier: String? = this.restorationIdentifier,
+    ): PeripheralConfig = copy(
+        advertiseConfig = advertiseConfig,
+        responseDeadline = responseDeadline,
+        inactiveSessionTimeout = inactiveSessionTimeout,
+        restorationIdentifier = restorationIdentifier,
+        disconnectConfirmationTimeout = disconnectConfirmationTimeout,
     )
 
     init {
