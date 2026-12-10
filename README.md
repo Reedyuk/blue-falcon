@@ -36,16 +36,16 @@ Blue Falcon provides a unified API for Bluetooth LE operations across all platfo
 
 ```kotlin
 commonMain.dependencies {
-    implementation("dev.bluefalcon:blue-falcon-core:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-core:3.8.2")
 }
 
 // Add platform-specific engines
 androidMain.dependencies {
-    implementation("dev.bluefalcon:blue-falcon-engine-android:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-engine-android:3.8.2")
 }
 
 iosMain.dependencies {
-    implementation("dev.bluefalcon:blue-falcon-engine-ios:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-engine-ios:3.8.2")
 }
 ```
 
@@ -54,19 +54,19 @@ iosMain.dependencies {
 ```kotlin
 commonMain.dependencies {
     // Logging support
-    implementation("dev.bluefalcon:blue-falcon-plugin-logging:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-plugin-logging:3.8.2")
     
     // Automatic retry with exponential backoff
-    implementation("dev.bluefalcon:blue-falcon-plugin-retry:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-plugin-retry:3.8.2")
     
     // Service/characteristic caching
-    implementation("dev.bluefalcon:blue-falcon-plugin-caching:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-plugin-caching:3.8.2")
     
     // Connection success/failure counts, operation latency, and throughput metrics
-    implementation("dev.bluefalcon:blue-falcon-plugin-metrics:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-plugin-metrics:3.8.2")
 
     // Bounded, observable central GATT command queue
-    implementation("dev.bluefalcon:blue-falcon-plugin-command-queue:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-plugin-command-queue:3.8.2")
 }
 ```
 
@@ -162,9 +162,9 @@ and macOS**; the other Central platforms do not currently provide this server AP
 
 ```kotlin
 commonMain.dependencies {
-    implementation("dev.bluefalcon:blue-falcon-peripheral:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-peripheral:3.8.2")
     // Optional bounded notification queue with fair per-session scheduling
-    implementation("dev.bluefalcon:blue-falcon-plugin-queue:3.8.1")
+    implementation("dev.bluefalcon:blue-falcon-plugin-queue:3.8.2")
 }
 ```
 
