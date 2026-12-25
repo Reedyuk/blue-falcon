@@ -10,6 +10,7 @@ import kotlinx.cinterop.UByteVar
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.convert
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.*
@@ -219,9 +220,9 @@ class AppleL2CapSocket internal constructor(
         while (!closing.value && inputHasBytes()) {
             val read = buffer.usePinned { pinned ->
                 val target = pinned.addressOf(0).reinterpret<UByteVar>()
-                storedChannel?.let { store.read(it.id, target, READ_BUFFER_SIZE.toULong()) }
-                    ?: inputStream!!.read(target, READ_BUFFER_SIZE.toULong())
-            }
+                storedChannel?.let { store.read(it.id, target, READ_BUFFER_SIZE.convert()) }
+                    ?: inputStream!!.read(target, READ_BUFFER_SIZE.convert())
+            }.convert<Long>()
             if (read <= 0L) {
                 if (read < 0L) close()
                 break
@@ -277,11 +278,11 @@ class AppleL2CapSocket internal constructor(
                     while (offset < data.size) {
                         if (closing.value) throw L2capException("L2CAP socket on PSM $psm is closed")
                         val source = pinned.addressOf(offset).reinterpret<UByteVar>()
-                        val length = (data.size - offset).toULong()
+                        val length = data.size - offset
                         val written = writeNative?.invoke(data, offset)
-                            ?: storedChannel?.let { store.write(it.id, source, length) }
+                            ?: storedChannel?.let { store.write(it.id, source, length.convert()).convert<Long>() }
                             ?: (nativeOutput ?: throw L2capException("L2CAP socket on PSM $psm is closed"))
-                                .write(source, length)
+                                .write(source, length.convert()).convert<Long>()
                         if (written <= 0L) {
                             close()
                             throw L2capException("Failed to write to L2CAP socket on PSM $psm")

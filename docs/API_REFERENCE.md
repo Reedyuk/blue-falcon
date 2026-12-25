@@ -183,7 +183,7 @@ The same request, with the platform's answer:
 | `Requested` | Android's `BluetoothGatt.requestConnectionPriority` returned `true` |
 | `Rejected` | Android returned `false` (for example another GATT operation was in flight); nothing changed |
 | `Disconnected` | No current connection to the peripheral |
-| `Unsupported` | The platform has no connection priority API (iOS, macOS, Windows, JS, Raspberry Pi); nothing was requested |
+| `Unsupported` | The platform has no connection priority API (iOS, macOS, watchOS, Windows, JS, Raspberry Pi); nothing was requested |
 | `Failed` | The platform threw, for example a `SecurityException` |
 
 `Requested` means Android took the request, not that the connection parameters changed.
@@ -368,7 +368,7 @@ when (
 }
 ```
 
-Typed central writes and subscriptions are currently implemented by Android, iOS, and native macOS.
+Typed central writes and subscriptions are currently implemented by Android, iOS, native macOS, and watchOS.
 Other engines use the default `Unsupported` contract. Apple central restoration is intentionally
 deferred to a subsequent change.
 
@@ -614,7 +614,7 @@ interface BluetoothPeripheral {
 `name` and `advertisedLocalName` can differ. The OS caches `name`. For example, Android returns the
 cached name of a bonded device after the peripheral changes its advertised name.
 `advertisedLocalName` comes from the latest scan result that carried a local name.
-Android, iOS, macOS and Windows fill it. The other engines return `null`.
+Android, iOS, macOS, watchOS and Windows fill it. The other engines return `null`.
 On Windows, `name` is the advertised name of the first scan result, and the platform can report
 the shortened name instead of the complete name.
 To show the name that the device advertises now, use `device.advertisedLocalName ?: device.name`.
@@ -850,6 +850,20 @@ class MacOSBlueFalconEngine : BlueFalconEngine
 ```kotlin
 macosMain.dependencies {
     implementation("dev.bluefalcon:blue-falcon-engine-macos:3.0.0")
+}
+```
+
+#### watchOS
+
+```kotlin
+class WatchosEngine : BlueFalconEngine
+```
+
+**Dependencies**:
+
+```kotlin
+watchosMain.dependencies {
+    implementation("dev.bluefalcon:blue-falcon-engine-watchos:3.8.2")
 }
 ```
 
@@ -1158,6 +1172,7 @@ blueFalcon.disconnect(peripheral)
 | Android | `AndroidBlueFalconEngine` | ✅ Android Context |
 | iOS | `IosBlueFalconEngine` | ❌ None |
 | macOS | `MacOSBlueFalconEngine` | ❌ None |
+| watchOS | `WatchosEngine` | ❌ None |
 | JavaScript | `JsBlueFalconEngine` | ❌ None |
 | Windows | `WindowsBlueFalconEngine` | ❌ None |
 | Raspberry Pi | `RpiBlueFalconEngine` | ❌ None |

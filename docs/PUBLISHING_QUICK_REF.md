@@ -82,6 +82,7 @@ gpg --keyserver keyserver.ubuntu.com --send-keys ABCD1234
 | `blue-falcon-engine-android` | Android BLE engine |
 | `blue-falcon-engine-ios` | iOS CoreBluetooth engine |
 | `blue-falcon-engine-macos` | macOS CoreBluetooth engine |
+| `blue-falcon-engine-watchos` | watchOS CoreBluetooth engine |
 | `blue-falcon-engine-js` | JavaScript Web Bluetooth engine |
 | `blue-falcon-engine-windows` | Windows WinRT engine |
 | `blue-falcon-engine-rpi` | Raspberry Pi Blessed engine |

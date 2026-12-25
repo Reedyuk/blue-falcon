@@ -1,6 +1,6 @@
 # Blue Falcon - Copilot Instructions
 
-Blue Falcon is a Bluetooth Low Energy (BLE) Kotlin Multiplatform library supporting iOS, Android, macOS, Raspberry Pi, Windows, and JavaScript.
+Blue Falcon is a Bluetooth Low Energy (BLE) Kotlin Multiplatform library supporting iOS, Android, macOS, watchOS, Raspberry Pi, Windows, and JavaScript.
 
 ## Build, Test, and Lint Commands
 
@@ -25,6 +25,7 @@ cd library && ../gradlew clean
 # Tests (platform-specific)
 cd library && ../gradlew linkDebugTestIosX64
 cd library && ../gradlew linkDebugTestMacosArm64
+cd library && ../gradlew linkDebugTestWatchosSimulatorArm64
 cd library && ../gradlew jsTestClasses
 
 # Publish to Maven Central (requires credentials)
@@ -51,10 +52,11 @@ Blue Falcon uses Kotlin Multiplatform with an **expect/actual** pattern to provi
   - `androidMain` - Uses Android BLE APIs (`BluetoothGatt`, `BluetoothAdapter`)
   - `iosMain` - Uses CoreBluetooth framework via Kotlin/Native
   - `macosMain` - Uses CoreBluetooth framework via Kotlin/Native
+  - `watchosMain` - Uses CoreBluetooth framework via Kotlin/Native
   - `jsMain` - Uses Web Bluetooth API
   - `windowsMain` - Uses Windows Runtime (WinRT) Bluetooth APIs via JNI (includes native C++ code in `src/windowsMain/cpp/`)
   - `rpiMain` - Raspberry Pi-specific implementation (currently disabled in build)
-  - `nativeMain` - Shared code for native targets (iOS/macOS)
+  - `nativeMain` - Shared code for native targets (iOS/macOS/watchOS)
 
 ### Key Architectural Patterns
 
@@ -66,7 +68,7 @@ Blue Falcon uses Kotlin Multiplatform with an **expect/actual** pattern to provi
 
 3. **Platform Context Abstraction**: Each platform has its own `ApplicationContext` implementation:
    - Android: Wraps Android `Context`
-   - iOS/macOS: Empty wrapper (not required)
+   - iOS/macOS/watchOS: Empty wrapper (not required)
    - Windows: Empty wrapper (not required)
    - JS: Empty wrapper (not required)
 
@@ -140,7 +142,7 @@ Working examples are in `/examples/`:
 - JVM toolchain: Java 17
 - Android compile SDK: 33, min SDK: 24
 - JavaScript: Browser target with executable binaries
-- Apple targets: `iosSimulatorArm64`, `iosX64`, `iosArm64`, `macosArm64`, `macosX64`
+- Apple targets: `iosSimulatorArm64`, `iosX64`, `iosArm64`, `macosArm64`, `macosX64`, `watchosArm32`, `watchosArm64`, `watchosDeviceArm64`, `watchosSimulatorArm64`, `watchosX64`
 - Language settings: Opts-in to `kotlin.uuid.ExperimentalUuidApi`
 
 ## Architecture Decision Records (ADRs)

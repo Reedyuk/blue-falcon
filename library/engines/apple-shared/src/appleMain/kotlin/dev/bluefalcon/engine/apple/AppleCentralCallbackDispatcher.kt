@@ -1,5 +1,6 @@
 package dev.bluefalcon.engine.apple
 
+import kotlinx.cinterop.convert
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -33,7 +34,7 @@ internal class AppleNativeConnectionToken<T : Any>(val peripheralUuid: String, v
     private val nativeIdentity = (owner as? NSObject)?.let { native ->
         NSHashTable(
             options = NSPointerFunctionsStrongMemory or NSPointerFunctionsObjectPointerPersonality,
-            capacity = 1uL,
+            capacity = 1.convert(),
         ).apply { addObject(native) }
     }
     fun ownsNative(candidate: T): Boolean =

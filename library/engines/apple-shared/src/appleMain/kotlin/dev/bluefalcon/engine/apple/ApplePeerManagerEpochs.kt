@@ -1,5 +1,6 @@
 package dev.bluefalcon.engine.apple
 
+import kotlinx.cinterop.convert
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.CompletableDeferred
 import platform.Foundation.NSHashTable
@@ -15,7 +16,7 @@ internal class ApplePeerManagerEpochs<M : Any>(private val maximumPeers: Int = 3
     // Kotlin WeakReference tracks the Kotlin wrapper, not the underlying ObjC lifetime.
     private val retiredObjcNatives = NSHashTable(
         options = NSPointerFunctionsWeakMemory or NSPointerFunctionsObjectPointerPersonality,
-        capacity = 256uL,
+        capacity = 256.convert(),
     )
 
     fun nativeAllowed(native: NSObject): Boolean {
