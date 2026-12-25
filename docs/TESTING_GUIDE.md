@@ -309,7 +309,7 @@ private fun createTestPlugin(name: String, order: MutableList<String>) =
 
 ```kotlin
 // library/engines/android/src/androidTest/kotlin/AndroidEngineTest.kt
-package dev.bluefalcon.engines.android
+package dev.bluefalcon.engine.android
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -351,7 +351,7 @@ class AndroidEngineTest {
 
 ```kotlin
 // library/engines/ios/src/iosTest/kotlin/IosEngineTest.kt
-package dev.bluefalcon.engines.ios
+package dev.bluefalcon.engine.ios
 
 import kotlin.test.Test
 import kotlin.test.assertNotNull
