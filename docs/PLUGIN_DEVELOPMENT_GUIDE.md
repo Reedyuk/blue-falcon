@@ -153,7 +153,7 @@ class PerformancePlugin(private val config: Config) : BlueFalconPlugin {
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(PerformancePlugin(PerformancePlugin.Config().apply {
         onMeasure = { operation, duration ->
@@ -354,7 +354,7 @@ class RateLimitPlugin(private val config: Config) : BlueFalconPlugin {
 
 // Usage
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(RateLimitPlugin(RateLimitPlugin.Config().apply {
         minDelay = 50.milliseconds
@@ -417,7 +417,7 @@ class EncryptionPlugin(private val config: Config) : BlueFalconPlugin {
 
 // Usage
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(EncryptionPlugin(EncryptionPlugin.Config().apply {
         encryptionKey = "my-secret-key-1234".encodeToByteArray()
@@ -564,7 +564,7 @@ class PluginIntegrationTest {
         var loggedMessage: String? = null
         
         val blueFalcon = BlueFalcon {
-            engine = AndroidBlueFalconEngine(context)
+            engine = AndroidEngine(context)
             
             install(LoggingPlugin(LoggingPlugin.Config().apply {
                 logger = object : Logger {
@@ -648,7 +648,7 @@ commonMain.dependencies {
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(MyPlugin(MyPlugin.Config().apply {
         // configuration
@@ -783,7 +783,7 @@ class MetricsPlugin(
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     if (BuildConfig.DEBUG) {
         install(LoggingPlugin(LoggingPlugin.Config().apply {

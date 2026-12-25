@@ -78,7 +78,7 @@ import dev.bluefalcon.plugins.logging.*
 
 // Configure with DSL
 val blueFalcon = BlueFalcon {
-    engine = AndroidEngine(context)  // or iOSEngine(), macOSEngine(), etc.
+    engine = AndroidEngine(context)  // or IosEngine(), MacosEngine(), etc.
     
     install(LoggingPlugin) {
         level = LogLevel.DEBUG
@@ -439,10 +439,10 @@ Blue Falcon 3.0 uses a three-layer architecture:
 ┌─────────────────────────────────────────┐
 │  Platform Engines (6 implementations)   │
 │  • AndroidEngine                         │
-│  • iOSEngine, macOSEngine               │
-│  • JSEngine                              │
+│  • IosEngine, MacosEngine               │
+│  • JsEngine                              │
 │  • WindowsEngine                         │
-│  • RPiEngine                             │
+│  • RpiEngine                             │
 └─────────────────────────────────────────┘
                     ↓
 ┌─────────────────────────────────────────┐

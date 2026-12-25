@@ -325,13 +325,13 @@ class AndroidEngineTest {
     
     @Test
     fun `engine should initialize without errors`() {
-        val engine = AndroidBlueFalconEngine(context)
+        val engine = AndroidEngine(context)
         assertNotNull(engine)
     }
     
     @Test
     fun `scan should update peripherals flow`() = runTest {
-        val engine = AndroidBlueFalconEngine(context)
+        val engine = AndroidEngine(context)
         val devices = mutableListOf<Set<BluetoothPeripheral>>()
         
         val job = launch {
@@ -360,7 +360,7 @@ class IosEngineTest {
     
     @Test
     fun `engine should initialize`() {
-        val engine = IosBlueFalconEngine()
+        val engine = IosEngine()
         assertNotNull(engine)
     }
 }
