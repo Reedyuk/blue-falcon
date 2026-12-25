@@ -147,7 +147,7 @@ val engine = AndroidEngine(context, operationTimeout = 40.seconds)
 
 | Engine | Setting | Covers |
 |---|---|---|
-| `AppleEngine`, `IosEngine` | `AppleEngineConfiguration.operationTimeout` | reads, writes with response, notification subscription changes |
+| `AppleEngine`, `IosEngine`, `MacosEngine` | `AppleEngineConfiguration.operationTimeout` | reads, writes with response, notification subscription changes |
 | `AndroidEngine` | `operationTimeout` constructor parameter | every queued GATT operation (discovery, MTU, reads, writes, descriptor writes) |
 
 The default stays 10 seconds. `Duration.INFINITE` turns the watchdog off; an operation whose
