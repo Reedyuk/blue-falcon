@@ -23,7 +23,7 @@ Blue Falcon now separates core functionality from platform implementations, enab
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(LoggingPlugin) {
         level = LogLevel.DEBUG
@@ -253,7 +253,7 @@ class MyPlugin(private val config: Config) : BlueFalconPlugin {
 
 // Use it
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     install(MyPlugin(MyPlugin.Config()))
 }
 ```
@@ -264,7 +264,7 @@ Combine multiple plugins:
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     // Debug logging in development
     if (BuildConfig.DEBUG) {
@@ -340,7 +340,7 @@ BlueFalcon(log, context, autoDiscover)
 
 // 3.0
 BlueFalcon { 
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
 }
 ```
 

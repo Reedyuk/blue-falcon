@@ -128,7 +128,7 @@ class AndroidEngine(private val context: Context) : BlueFalconEngine {
 ### iOS Engine (Kotlin/Native)
 
 ```kotlin
-class iOSEngine : BlueFalconEngine {
+class IosEngine : BlueFalconEngine {
     private val centralManager = CBCentralManager(...)
     
     override suspend fun scan(serviceFilter: List<ServiceFilter>) {
@@ -141,7 +141,7 @@ class iOSEngine : BlueFalconEngine {
 ### JavaScript Engine
 
 ```kotlin
-class JSEngine : BlueFalconEngine {
+class JsEngine : BlueFalconEngine {
     override suspend fun scan(serviceFilter: List<ServiceFilter>) {
         val bluetooth = window.navigator.bluetooth
         bluetooth.requestDevice(...)

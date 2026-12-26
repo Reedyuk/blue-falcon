@@ -173,7 +173,7 @@ legacyBlueFalcon.delegates.add(myDelegate)
 
 // New code - use 3.0 Flow APIs
 val modernBlueFalcon = dev.bluefalcon.core.BlueFalcon(
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
 )
 
 // Collect peripherals with Flow
@@ -213,7 +213,7 @@ import dev.bluefalcon.plugins.logging.*
 import dev.bluefalcon.plugins.retry.*
 
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(LoggingPlugin) {
         level = LogLevel.DEBUG
@@ -259,7 +259,7 @@ If migrating to pure 3.0 APIs:
    BlueFalcon(log, context, autoDiscover)
    
    // 3.0
-   BlueFalcon(engine = AndroidBlueFalconEngine(context))
+   BlueFalcon(engine = AndroidEngine(context))
    ```
 
 3. **Delegates → Flow**:
@@ -307,9 +307,9 @@ val blueFalcon = dev.bluefalcon.legacy.BlueFalcon(
 
 // 3.0 Modern
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(
+    engine = AndroidEngine(
         context = context,
-        autoDiscoverServices = true
+        autoDiscoverAllServicesAndCharacteristics = true
     )
 }
 ```
@@ -481,7 +481,7 @@ class DeviceScanner(context: ApplicationContext) : BlueFalconDelegate {
 // 3.0 Modern
 class DeviceScanner(context: Context) {
     private val blueFalcon = BlueFalcon {
-        engine = AndroidBlueFalconEngine(context)
+        engine = AndroidEngine(context)
         install(LoggingPlugin) {
             level = LogLevel.DEBUG
         }
@@ -528,7 +528,7 @@ class DeviceManager(context: ApplicationContext) : BlueFalconDelegate {
 // 3.0 Modern
 class DeviceManager(context: Context) {
     private val blueFalcon = BlueFalcon {
-        engine = AndroidBlueFalconEngine(context)
+        engine = AndroidEngine(context)
         install(RetryPlugin) {
             maxRetries = 3
         }
@@ -613,7 +613,7 @@ androidMain.dependencies {
 **Engine Creation**:
 ```kotlin
 // Requires Android Context
-val engine = AndroidBlueFalconEngine(context = applicationContext)
+val engine = AndroidEngine(context = applicationContext)
 ```
 
 ### iOS
@@ -628,7 +628,7 @@ iosMain.dependencies {
 **Engine Creation**:
 ```kotlin
 // No context needed on iOS
-val engine = IosBlueFalconEngine()
+val engine = IosEngine()
 ```
 
 **Info.plist**: Same requirements as 2.x:
@@ -689,7 +689,7 @@ Debug all BLE operations:
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(LoggingPlugin) {
         level = LogLevel.DEBUG
@@ -712,7 +712,7 @@ Automatic retry with exponential backoff:
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(RetryPlugin) {
         maxRetries = 3
@@ -739,7 +739,7 @@ Cache GATT services to reduce discovery time:
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(CachingPlugin) {
         cacheSize = 10
@@ -760,7 +760,7 @@ Combine plugins for powerful functionality:
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(LoggingPlugin) {
         level = LogLevel.INFO
