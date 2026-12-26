@@ -8,11 +8,12 @@
 [![Android](https://img.shields.io/badge/platform-android-brightgreen.svg?style=flat)](#)
 [![iOS](https://img.shields.io/badge/platform-ios-lightgrey.svg?style=flat)](#)
 [![macOS](https://img.shields.io/badge/platform-macos-lightgrey.svg?style=flat)](#)
+[![watchOS](https://img.shields.io/badge/platform-watchos-lightgrey.svg?style=flat)](#)
 [![Raspberry Pi](https://img.shields.io/badge/platform-rpi-lightgrey.svg?style=flat)](#)
 [![JavaScript](https://img.shields.io/badge/platform-js-yellow.svg?style=flat)](#)
 [![Windows](https://img.shields.io/badge/platform-windows-blue.svg?style=flat)](#)
 
-**A Bluetooth Low Energy (BLE) Kotlin Multiplatform library for iOS, Android, MacOS, Raspberry Pi, Windows, and JavaScript.**
+**A Bluetooth Low Energy (BLE) Kotlin Multiplatform library for iOS, Android, MacOS, watchOS, Raspberry Pi, Windows, and JavaScript.**
 
 Blue Falcon provides a unified API for Bluetooth LE operations across all platforms. Each platform implementation compiles to native code, ensuring optimal performance and seamless integration with platform-specific APIs.
 
@@ -21,7 +22,7 @@ Blue Falcon provides a unified API for Bluetooth LE operations across all platfo
 ## ✨ Features
 
 - **🔌 Plugin Architecture** - Extensible engine system with official and community plugins
-- **📱 Cross-Platform** - Single API for iOS, Android, macOS, JavaScript, Windows, and Raspberry Pi
+- **📱 Cross-Platform** - Single API for iOS, Android, macOS, watchOS, JavaScript, Windows, and Raspberry Pi
 - **🔄 Legacy Support** - 2.x API available via compatibility layer (see [Migration Guide](docs/MIGRATION_GUIDE.md))
 - **⚡ Native Performance** - Compiles to platform-native code (Obj-C, JVM, JS, etc.)
 - **🔧 Flexible APIs** - Choose between Flow-based reactive API or delegate callbacks
@@ -46,6 +47,10 @@ androidMain.dependencies {
 
 iosMain.dependencies {
     implementation("dev.bluefalcon:blue-falcon-engine-ios:3.8.2")
+}
+
+watchosMain.dependencies {
+    implementation("dev.bluefalcon:blue-falcon-engine-watchos:3.8.2")
 }
 ```
 
@@ -118,7 +123,7 @@ blueFalcon.scan(listOf(ServiceFilter(serviceUuid)),
 Peripheral advertising takes `AdvertiseConfig(advertiseMode = AdvertiseMode.LowPower,
 txPowerLevel = AdvertiseTxPower.Low)`.
 
-| Setting | Default (unchanged) | Android | iOS / macOS |
+| Setting | Default (unchanged) | Android | iOS / macOS / watchOS |
 |---|---|---|---|
 | `ScanConfig.mode` | `LowLatency` | `ScanSettings.setScanMode` | Ignored (OS controls the duty cycle) |
 | `ScanConfig.reportDelay` | `0` | `setReportDelay`; needs offloaded batching support | Ignored |
@@ -129,7 +134,7 @@ txPowerLevel = AdvertiseTxPower.Low)`.
 
 Windows, JS and Raspberry Pi engines ignore `ScanConfig`.
 
-### GATT operation timeout (Android, iOS, macOS)
+### GATT operation timeout (Android, iOS, macOS, watchOS)
 
 The Android and Apple engines wait at most 10 seconds for the platform callback of a GATT
 operation. If it does not arrive, the operation fails and the engine disconnects the peripheral,
@@ -147,7 +152,7 @@ val engine = AndroidEngine(context, operationTimeout = 40.seconds)
 
 | Engine | Setting | Covers |
 |---|---|---|
-| `AppleEngine`, `IosEngine`, `MacosEngine` | `AppleEngineConfiguration.operationTimeout` | reads, writes with response, notification subscription changes |
+| `AppleEngine`, `IosEngine`, `MacosEngine`, `WatchosEngine` | `AppleEngineConfiguration.operationTimeout` | reads, writes with response, notification subscription changes |
 | `AndroidEngine` | `operationTimeout` constructor parameter | every queued GATT operation (discovery, MTU, reads, writes, descriptor writes) |
 
 The default stays 10 seconds. `Duration.INFINITE` turns the watchdog off; an operation whose
@@ -315,6 +320,7 @@ buffered without loss until you collect `incoming`. See
 | **Android** | `blue-falcon-engine-android` | ✅ Stable | Full BLE support including L2CAP, bonding |
 | **iOS** | `blue-falcon-engine-ios` | ✅ Stable | CoreBluetooth wrapper |
 | **macOS** | `blue-falcon-engine-macos` | ✅ Stable | CoreBluetooth wrapper |
+| **watchOS** | `blue-falcon-engine-watchos` | 🆕 New | CoreBluetooth wrapper (central role only) |
 | **JavaScript** | `blue-falcon-engine-js` | ✅ Stable | Web Bluetooth API (`js` browser target) |
 | **Wasm (browser)** | `blue-falcon-engine-js` | ✅ Stable | Web Bluetooth API (`wasmJs` browser target) |
 | **Windows** | `blue-falcon-engine-windows` | ✅ Stable | WinRT via JNI (Windows 10 1803+) |
@@ -388,6 +394,9 @@ engine.restoredScan.filterNotNull().collect { scan -> println("Restored scan for
 #### macOS
 - Minimum: macOS 10.15+
 
+#### watchOS
+- Minimum: watchOS 7.0+
+
 #### JavaScript / Wasm (browser)
 - Modern browsers with Web Bluetooth support
 - HTTPS required (security policy)
@@ -437,9 +446,9 @@ Blue Falcon 3.0 uses a three-layer architecture:
 └─────────────────────────────────────────┘
                     ↓
 ┌─────────────────────────────────────────┐
-│  Platform Engines (6 implementations)   │
+│  Platform Engines (7 implementations)   │
 │  • AndroidEngine                         │
-│  • IosEngine, MacosEngine               │
+│  • IosEngine, MacosEngine, WatchosEngine│
 │  • JsEngine                              │
 │  • WindowsEngine                         │
 │  • RpiEngine                             │
@@ -448,7 +457,7 @@ Blue Falcon 3.0 uses a three-layer architecture:
 ┌─────────────────────────────────────────┐
 │  Native Platform APIs                    │
 │  • Android Bluetooth                     │
-│  • CoreBluetooth (iOS/macOS)            │
+│  • CoreBluetooth (iOS/macOS/watchOS)    │
 │  • Web Bluetooth                         │
 │  • Windows WinRT                         │
 │  • BlueZ (Linux)                         │
@@ -611,7 +620,7 @@ val result = blueFalcon.writeCharacteristic(
 )
 ```
 
-The typed overload is implemented by Android, iOS, and native macOS. A `Backpressured` result means
+The typed overload is implemented by Android, iOS, native macOS, and watchOS. A `Backpressured` result means
 the payload was not retained; wait until the matching entry in
 `characteristicWriteCapabilities` is ready and submit it again. `characteristicWriteReady` is only
 an edge-triggered optimization and may be missed by a late collector. Other engines currently return

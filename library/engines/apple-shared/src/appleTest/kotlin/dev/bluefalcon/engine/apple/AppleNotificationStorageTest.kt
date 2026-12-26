@@ -4,17 +4,16 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import platform.CoreBluetooth.*
 import kotlinx.cinterop.autoreleasepool
+import kotlinx.cinterop.convert
 import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppleNotificationStorageTest {
-    private fun native(id: Int) = CBMutableCharacteristic(
-        CBUUID.UUIDWithString("00000000-0000-0000-0000-${id.toString().padStart(12, '0')}"),
-        CBCharacteristicPropertyNotify, null, CBAttributePermissionsReadable,
-    )
+    // CBMutableCharacteristic cannot be created on watchOS.
+    private fun native() = CBCharacteristic()
     @Test fun liveKeyAdmissionFailsExplicitlyAtCapacity() {
         val store = AppleNotificationFlowStore(maximumKeys = 2)
-        val natives = List(3, ::native)
+        val natives = List(3) { native() }
         store.flowFor(natives[0]); store.flowFor(natives[1])
         assertFailsWith<IllegalStateException> { store.flowFor(natives[2]) }
         assertEquals(2, store.retainedKeyCount())
@@ -23,14 +22,14 @@ class AppleNotificationStorageTest {
     @OptIn(kotlin.experimental.ExperimentalNativeApi::class, kotlin.native.runtime.NativeRuntimeApi::class)
     @Test fun unreachableNativeKeysAreRetiredDuringChurn() {
         val store = AppleNotificationFlowStore()
-        fun batch() = autoreleasepool { repeat(100) { store.flowFor(native(it)) }; kotlin.native.runtime.GC.collect() }
+        fun batch() = autoreleasepool { repeat(100) { store.flowFor(native()) }; kotlin.native.runtime.GC.collect() }
         repeat(20) { batch(); kotlin.native.runtime.GC.collect() }
         kotlin.native.runtime.GC.collect()
         assertEquals(0, store.retainedKeyCount())
     }
     @Test fun oversizedPayloadDoesNotEnterAStalledFlow() = runTest {
         val store = AppleNotificationFlowStore(maximumPayloadBytes = 2)
-        val characteristic = native(1)
+        val characteristic = native()
         val received = mutableListOf<ByteArray>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             store.flowFor(characteristic).collect { received += it; awaitCancellation() }
@@ -43,7 +42,7 @@ class AppleNotificationStorageTest {
 
     @Test fun aStalledCollectorHasFiniteItemStorageAndImmutablePayloads() = runTest {
         val store = AppleNotificationFlowStore()
-        val characteristic = native(1)
+        val characteristic = native()
         val release = CompletableDeferred<Unit>()
         val received = mutableListOf<ByteArray>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -62,7 +61,7 @@ class AppleNotificationStorageTest {
 
     @Test fun aCollectorCanReenterStorageWithoutHoldingTheNativeLock() = runTest {
         val store = AppleNotificationFlowStore()
-        val characteristic = native(1)
+        val characteristic = native()
         var received = false
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             store.flowFor(characteristic).collect {
@@ -80,18 +79,18 @@ class AppleNotificationStorageTest {
         val store = AppleNotificationFlowStore()
         val externalOwner = platform.Foundation.NSMutableArray()
         val flow = run {
-            val characteristic = native(1)
+            val characteristic = native()
             externalOwner.addObject(characteristic)
             store.flowFor(characteristic)
         }
         kotlin.native.runtime.GC.collect()
-        val native = externalOwner.objectAtIndex(0uL) as CBCharacteristic
+        val native = externalOwner.objectAtIndex(0.convert()) as CBCharacteristic
         assertSame(flow, store.flowFor(native))
     }
 
     @Test fun emitWithoutAnApplicationFlowRetainsNoNativeKey() {
         val store = AppleNotificationFlowStore()
-        repeat(1_000) { assertTrue(store.emit(native(it), byteArrayOf(1))) }
+        repeat(1_000) { assertTrue(store.emit(native(), byteArrayOf(1))) }
         assertEquals(0, store.retainedKeyCount())
     }
 }

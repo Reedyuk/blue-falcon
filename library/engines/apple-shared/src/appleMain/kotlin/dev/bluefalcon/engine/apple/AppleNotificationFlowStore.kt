@@ -1,5 +1,6 @@
 package dev.bluefalcon.engine.apple
 
+import kotlinx.cinterop.convert
 import kotlinx.coroutines.flow.MutableSharedFlow
 import platform.CoreBluetooth.CBCharacteristic
 import platform.CoreBluetooth.CBPeripheral
@@ -60,7 +61,7 @@ internal class AppleNotificationFlowStore(
     private companion object {
         fun weakIdentity() = NSHashTable(
             options = NSPointerFunctionsWeakMemory or NSPointerFunctionsObjectPointerPersonality,
-            capacity = 1uL,
+            capacity = 1.convert(),
         )
     }
 }

@@ -1,6 +1,7 @@
 package dev.bluefalcon.engine.apple
 
 import dev.bluefalcon.core.*
+import kotlinx.cinterop.convert
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import kotlin.test.*
@@ -19,7 +20,7 @@ class AppleEngineLifecycleTest {
         val epochs = ApplePeerManagerEpochs<Any>()
         val ownership = AppleNativeConnectionOwnership<NSObject>()
         val native = NSUUID("00000000-0000-0000-0000-000000000001")
-        val wrapper = NSMutableArray().apply { addObject(native) }.objectAtIndex(0uL) as NSObject
+        val wrapper = NSMutableArray().apply { addObject(native) }.objectAtIndex(0.convert()) as NSObject
         val admitted = CompletableDeferred<AppleNativeConnectionToken<NSObject>>()
         val operationCancelled = CompletableDeferred<Unit>()
         val cleanupEntered = CompletableDeferred<Unit>()
