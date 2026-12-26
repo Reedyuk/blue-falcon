@@ -36,7 +36,7 @@ fun BlueFalcon(block: BlueFalconConfig.() -> Unit): BlueFalcon
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     install(LoggingPlugin) { /* config */ }
 }
 ```
@@ -796,9 +796,11 @@ interface BlueFalconEngine {
 #### Android
 
 ```kotlin
-class AndroidBlueFalconEngine(
+class AndroidEngine(
     context: Context,
-    autoDiscoverServices: Boolean = true
+    logger: Logger? = null,
+    autoDiscoverAllServicesAndCharacteristics: Boolean = true,
+    operationTimeout: Duration = DEFAULT_OPERATION_TIMEOUT
 ) : BlueFalconEngine
 ```
 
@@ -813,16 +815,16 @@ androidMain.dependencies {
 **Example**:
 
 ```kotlin
-val engine = AndroidBlueFalconEngine(
+val engine = AndroidEngine(
     context = applicationContext,
-    autoDiscoverServices = true
+    autoDiscoverAllServicesAndCharacteristics = true
 )
 ```
 
 #### iOS
 
 ```kotlin
-class IosBlueFalconEngine : BlueFalconEngine
+class IosEngine : BlueFalconEngine
 ```
 
 **Dependencies**:
@@ -836,13 +838,13 @@ iosMain.dependencies {
 **Example**:
 
 ```kotlin
-val engine = IosBlueFalconEngine()
+val engine = IosEngine()
 ```
 
 #### macOS
 
 ```kotlin
-class MacOSBlueFalconEngine : BlueFalconEngine
+class MacosEngine : BlueFalconEngine
 ```
 
 **Dependencies**:
@@ -870,7 +872,7 @@ watchosMain.dependencies {
 #### JavaScript (Web Bluetooth)
 
 ```kotlin
-class JsBlueFalconEngine : BlueFalconEngine
+class JsEngine : BlueFalconEngine
 ```
 
 **Dependencies**:
@@ -886,7 +888,7 @@ jsMain.dependencies {
 #### Windows
 
 ```kotlin
-class WindowsBlueFalconEngine : BlueFalconEngine
+class WindowsEngine : BlueFalconEngine
 ```
 
 **Dependencies**:
@@ -902,7 +904,7 @@ windowsMain.dependencies {
 #### Raspberry Pi
 
 ```kotlin
-class RpiBlueFalconEngine : BlueFalconEngine
+class RpiEngine : BlueFalconEngine
 ```
 
 **Dependencies**:
@@ -936,7 +938,7 @@ class BlueFalconConfig {
 
 ```kotlin
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
     
     install(LoggingPlugin) {
         level = LogLevel.DEBUG
@@ -1136,7 +1138,7 @@ lifecycleScope.launch {
 ```kotlin
 // Initialize
 val blueFalcon = BlueFalcon {
-    engine = AndroidBlueFalconEngine(context)
+    engine = AndroidEngine(context)
 }
 
 // Scan
@@ -1169,13 +1171,13 @@ blueFalcon.disconnect(peripheral)
 
 | Platform | Engine | Context Required |
 |----------|--------|------------------|
-| Android | `AndroidBlueFalconEngine` | ✅ Android Context |
-| iOS | `IosBlueFalconEngine` | ❌ None |
-| macOS | `MacOSBlueFalconEngine` | ❌ None |
+| Android | `AndroidEngine` | ✅ Android Context |
+| iOS | `IosEngine` | ❌ None |
+| macOS | `MacosEngine` | ❌ None |
 | watchOS | `WatchosEngine` | ❌ None |
-| JavaScript | `JsBlueFalconEngine` | ❌ None |
-| Windows | `WindowsBlueFalconEngine` | ❌ None |
-| Raspberry Pi | `RpiBlueFalconEngine` | ❌ None |
+| JavaScript | `JsEngine` | ❌ None |
+| Windows | `WindowsEngine` | ❌ None |
+| Raspberry Pi | `RpiEngine` | ❌ None |
 
 ---
 

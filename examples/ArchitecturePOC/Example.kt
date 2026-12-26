@@ -125,13 +125,13 @@ fun example6_multiplatformSetup() {
             engine = AndroidEngine(androidContext)
         }
         Platform.isIOS -> BlueFalcon {
-            engine = IOSEngine()
+            engine = IosEngine()
         }
         Platform.isJVM -> BlueFalcon {
             engine = WindowsEngine() // or LinuxEngine()
         }
         Platform.isJS -> BlueFalcon {
-            engine = JSEngine()
+            engine = JsEngine()
         }
         else -> error("Unsupported platform")
     }

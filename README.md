@@ -83,7 +83,7 @@ import dev.bluefalcon.plugins.logging.*
 
 // Configure with DSL
 val blueFalcon = BlueFalcon {
-    engine = AndroidEngine(context)  // or iOSEngine(), macOSEngine(), etc.
+    engine = AndroidEngine(context)  // or IosEngine(), MacosEngine(), etc.
     
     install(LoggingPlugin) {
         level = LogLevel.DEBUG
@@ -152,7 +152,7 @@ val engine = AndroidEngine(context, operationTimeout = 40.seconds)
 
 | Engine | Setting | Covers |
 |---|---|---|
-| `AppleEngine`, `IosEngine`, `WatchosEngine` | `AppleEngineConfiguration.operationTimeout` | reads, writes with response, notification subscription changes |
+| `AppleEngine`, `IosEngine`, `MacosEngine`, `WatchosEngine` | `AppleEngineConfiguration.operationTimeout` | reads, writes with response, notification subscription changes |
 | `AndroidEngine` | `operationTimeout` constructor parameter | every queued GATT operation (discovery, MTU, reads, writes, descriptor writes) |
 
 The default stays 10 seconds. `Duration.INFINITE` turns the watchdog off; an operation whose
@@ -448,10 +448,10 @@ Blue Falcon 3.0 uses a three-layer architecture:
 ┌─────────────────────────────────────────┐
 │  Platform Engines (7 implementations)   │
 │  • AndroidEngine                         │
-│  • iOSEngine, macOSEngine, WatchosEngine│
-│  • JSEngine                              │
+│  • IosEngine, MacosEngine, WatchosEngine│
+│  • JsEngine                              │
 │  • WindowsEngine                         │
-│  • RPiEngine                             │
+│  • RpiEngine                             │
 └─────────────────────────────────────────┘
                     ↓
 ┌─────────────────────────────────────────┐

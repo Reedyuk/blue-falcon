@@ -16,7 +16,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Configuration of the Apple central engine ([AppleEngine], `IosEngine`, `WatchosEngine`).
+ * Configuration of the Apple central engine ([AppleEngine], `IosEngine`, `MacosEngine`, `WatchosEngine`).
  *
  * @property restorationIdentifier Core Bluetooth state-restoration identifier for the engine's
  * scanning `CBCentralManager` (`CBCentralManagerOptionRestoreIdentifierKey`). When it is set and

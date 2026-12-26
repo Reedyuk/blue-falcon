@@ -309,7 +309,7 @@ private fun createTestPlugin(name: String, order: MutableList<String>) =
 
 ```kotlin
 // library/engines/android/src/androidTest/kotlin/AndroidEngineTest.kt
-package dev.bluefalcon.engines.android
+package dev.bluefalcon.engine.android
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -325,13 +325,13 @@ class AndroidEngineTest {
     
     @Test
     fun `engine should initialize without errors`() {
-        val engine = AndroidBlueFalconEngine(context)
+        val engine = AndroidEngine(context)
         assertNotNull(engine)
     }
     
     @Test
     fun `scan should update peripherals flow`() = runTest {
-        val engine = AndroidBlueFalconEngine(context)
+        val engine = AndroidEngine(context)
         val devices = mutableListOf<Set<BluetoothPeripheral>>()
         
         val job = launch {
@@ -351,7 +351,7 @@ class AndroidEngineTest {
 
 ```kotlin
 // library/engines/ios/src/iosTest/kotlin/IosEngineTest.kt
-package dev.bluefalcon.engines.ios
+package dev.bluefalcon.engine.ios
 
 import kotlin.test.Test
 import kotlin.test.assertNotNull
@@ -360,7 +360,7 @@ class IosEngineTest {
     
     @Test
     fun `engine should initialize`() {
-        val engine = IosBlueFalconEngine()
+        val engine = IosEngine()
         assertNotNull(engine)
     }
 }
