@@ -36,7 +36,7 @@ while IFS= read -r path; do
     library/engines/rpi/*) jvm=true ;;
     library/engines/android/*) android=true ;;
     library/engines/js/*) js=true ;;
-    library/engines/ios/* | library/engines/macos/* | library/engines/apple-shared/*) macos=true ;;
+    library/engines/ios/* | library/engines/macos/* | library/engines/watchos/* | library/engines/apple-shared/*) macos=true ;;
 
     # The JNI library of this engine needs the macOS toolchain.
     library/engines/macos-jvm/*) macos=true ;;

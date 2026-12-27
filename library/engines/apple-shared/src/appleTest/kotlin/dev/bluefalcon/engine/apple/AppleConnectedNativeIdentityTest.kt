@@ -1,5 +1,6 @@
 package dev.bluefalcon.engine.apple
 
+import kotlinx.cinterop.convert
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -18,7 +19,7 @@ import kotlin.test.*
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppleConnectedNativeIdentityTest {
     private fun rewrap(native: NSObject): NSObject =
-        NSMutableArray().apply { addObject(native) }.objectAtIndex(0uL) as NSObject
+        NSMutableArray().apply { addObject(native) }.objectAtIndex(0.convert()) as NSObject
 
     @Test fun equalValueDifferentNativeObjectCannotCaptureOwner() {
         val native = NSUUID("00000000-0000-0000-0000-000000000001")
@@ -105,11 +106,11 @@ class AppleConnectedNativeIdentityTest {
     @Test fun nativeCallbackRewrapMustReachPreinstalledCollector() = runTest {
         val native = NSUUID("00000000-0000-0000-0000-000000000001")
         val retained = NSMutableArray().apply { addObject(native) }
-        val callbackNative = retained.objectAtIndex(0uL) as NSObject
+        val callbackNative = retained.objectAtIndex(0.convert()) as NSObject
         assertFalse(native === callbackNative, "Regression requires two Kotlin wrappers")
         val nativeIdentity = NSHashTable(
             options = NSPointerFunctionsStrongMemory or NSPointerFunctionsObjectPointerPersonality,
-            capacity = 1uL,
+            capacity = 1.convert(),
         ).apply { addObject(native) }
         assertTrue(nativeIdentity.containsObject(callbackNative), "Both wrappers must refer to exactly one ObjC object")
 

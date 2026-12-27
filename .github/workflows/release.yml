@@ -191,6 +191,7 @@ jobs:
         echo "  • blue-falcon-engine-ios"
         echo "  • blue-falcon-engine-macos"
         echo "  • blue-falcon-engine-macos-jvm"
+        echo "  • blue-falcon-engine-watchos"
         echo "  • blue-falcon-engine-js"
         echo "  • blue-falcon-engine-windows"
         echo "  • blue-falcon-engine-rpi"

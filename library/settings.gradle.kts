@@ -31,6 +31,7 @@ include(":engines:js")
 include(":engines:windows")
 include(":engines:ios")
 include(":engines:macos")
+include(":engines:watchos")
 include(":engines:macos-jvm")
 
 // Include legacy compatibility layer

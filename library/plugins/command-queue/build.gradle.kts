@@ -38,6 +38,11 @@ kotlin {
     iosX64()
     macosArm64()
     macosX64()
+    watchosArm32()
+    watchosArm64()
+    watchosDeviceArm64()
+    watchosSimulatorArm64()
+    watchosX64()
 
     applyDefaultHierarchyTemplate()
 

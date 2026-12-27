@@ -16,7 +16,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Configuration of the Apple central engine ([AppleEngine], `IosEngine`, `MacosEngine`).
+ * Configuration of the Apple central engine ([AppleEngine], `IosEngine`, `MacosEngine`, `WatchosEngine`).
  *
  * @property restorationIdentifier Core Bluetooth state-restoration identifier for the engine's
  * scanning `CBCentralManager` (`CBCentralManagerOptionRestoreIdentifierKey`). When it is set and
@@ -34,6 +34,7 @@ import kotlin.time.Duration.Companion.seconds
  * - Use the same identifier on every launch, and create the engine early in
  *   `application(_:didFinishLaunchingWithOptions:)`, so Core Bluetooth can hand the state back.
  * - macOS does not support Core Bluetooth state restoration. The identifier has no effect there.
+ * - Restoration has not been verified on watchOS.
  *
  * `null` (the default) keeps the previous behaviour: no restoration.
  *

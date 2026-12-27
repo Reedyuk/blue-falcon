@@ -130,7 +130,7 @@ jobs:
           linuxX64Test compileTestKotlinLinuxArm64 mingwX64Test \
           allMetadataJar \
           compileNativeMainKotlinMetadata compileAppleMainKotlinMetadata \
-          compileIosMainKotlinMetadata compileMacosMainKotlinMetadata
+          compileIosMainKotlinMetadata compileMacosMainKotlinMetadata compileWatchosMainKotlinMetadata
 
     - name: Build macOS JVM engine
       run: ./gradlew -p ./library :engines:macos-jvm:build
@@ -172,6 +172,7 @@ jobs:
           "engines/android"
           "engines/ios"
           "engines/macos"
+          "engines/watchos"
           "engines/js"
           "engines/windows"
           "engines/rpi"

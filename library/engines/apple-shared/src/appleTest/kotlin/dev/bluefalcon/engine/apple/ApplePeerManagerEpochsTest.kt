@@ -1,6 +1,7 @@
 package dev.bluefalcon.engine.apple
 
 import kotlin.test.*
+import kotlinx.cinterop.convert
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -90,7 +91,7 @@ class ApplePeerManagerEpochsTest {
         }
         val externalOwner = retainedNative()
         kotlin.native.runtime.GC.collect()
-        assertFalse(owners.nativeAllowed(externalOwner.objectAtIndex(0uL) as NSObject))
+        assertFalse(owners.nativeAllowed(externalOwner.objectAtIndex(0.convert()) as NSObject))
     }
     @Test fun forcedRetirementRejectsNativeReuseButNormalDrainAllowsIt() {
         val owners = ApplePeerManagerEpochs<Any>()

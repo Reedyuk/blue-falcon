@@ -2,6 +2,7 @@ package dev.bluefalcon.engine.apple
 
 import dev.bluefalcon.core.*
 import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.convert
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineStart
@@ -22,7 +23,7 @@ import platform.CoreBluetooth.*
 import platform.Foundation.*
 
 /**
- * Shared Apple implementation of BlueFalconEngine for iOS and macOS
+ * Shared Apple implementation of BlueFalconEngine for iOS, macOS and watchOS
  * Uses CoreBluetooth framework
  *
  * @param configuration engine options, for example scan restoration (see [AppleEngineConfiguration]).
@@ -810,7 +811,7 @@ class AppleEngine(
 
     private fun parseManufacturerData(advertisementData: Map<Any?, *>): Map<Int, ByteArray>? {
         val raw = advertisementData["kCBAdvDataManufacturerData"] as? NSData ?: return emptyMap()
-        return decodeAppleManufacturerData(raw.length) { raw.toByteArray() }
+        return decodeAppleManufacturerData(raw.length.convert()) { raw.toByteArray() }
     }
     
     override fun onPeripheralConnected(peripheral: CBPeripheral) = Unit

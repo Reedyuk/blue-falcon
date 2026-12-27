@@ -3,6 +3,7 @@ package dev.bluefalcon.engine.apple
 import kotlinx.coroutines.flow.*
 import dev.bluefalcon.core.Uuid
 import dev.bluefalcon.core.toUuid
+import kotlinx.cinterop.convert
 import platform.CoreBluetooth.CBAdvertisementDataLocalNameKey
 import platform.CoreBluetooth.CBAdvertisementDataServiceDataKey
 import platform.CoreBluetooth.CBUUID
@@ -68,7 +69,7 @@ internal fun decodeAppleServiceData(advertisementData: Map<Any?, *>): Map<Uuid, 
     val raw = advertisementData[CBAdvertisementDataServiceDataKey] as? Map<*, *> ?: return emptyMap()
     var total = 0uL
     for (value in raw.values) {
-        total += (value as? NSData)?.length ?: 0uL
+        total += (value as? NSData)?.length?.convert<ULong>() ?: 0uL
         if (total > MAX_APPLE_SERVICE_DATA_BYTES) return null
     }
     return raw.entries.mapNotNull { (key, value) ->
