@@ -7,6 +7,7 @@ import dev.bluefalcon.peripheral.DisconnectResult
 import dev.bluefalcon.peripheral.GattCharacteristicConfig
 import dev.bluefalcon.peripheral.GattCharacteristicId
 import dev.bluefalcon.peripheral.GattServiceConfig
+import dev.bluefalcon.peripheral.HoldResult
 import dev.bluefalcon.peripheral.NotificationMode
 import dev.bluefalcon.peripheral.NotificationReadiness
 import dev.bluefalcon.peripheral.NotificationResult
@@ -142,6 +143,13 @@ class ApplePeripheralBackendNotificationTest {
             sink.readinessEvents,
         )
         assertEquals(DisconnectResult.Unsupported, backend.disconnect(SessionId))
+    }
+
+    @Test
+    fun aHoldIsNotRequired() = runTest {
+        val backend = ApplePeripheralBackend(FakeApplePeripheralStack(), logger = null)
+
+        assertEquals(HoldResult.NotRequired, backend.hold(BackendSessionToken(SessionId)))
     }
 
 

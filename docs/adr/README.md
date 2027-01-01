@@ -74,3 +74,4 @@ ADRs can have the following statuses:
 - [ADR 0016: Peripheral-Role L2CAP CoC Server](0016-peripheral-l2cap-coc-server.md) - **Proposed** - 2026-11-25
 - [ADR 0017: Expose Android's Answers for Scan Filtering, Connection Priority and Peripheral Disconnect](0017-expose-android-platform-answers.md) - **Proposed** - 2026-12-10
 - [ADR 0018: Configurable GATT Operation Timeout on the Android and Apple Engines](0018-configurable-gatt-operation-timeout.md) - **Proposed** - 2026-12-05
+- [ADR 0019: Let the GATT Server Hold a Central's Connection on Android](0019-hold-a-peripheral-session.md) - **Proposed** - 2027-01-01

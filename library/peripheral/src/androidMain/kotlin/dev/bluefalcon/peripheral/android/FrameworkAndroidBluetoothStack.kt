@@ -64,6 +64,10 @@ internal class FrameworkAndroidBluetoothStack(
     private var pendingAdvertising: CompletableDeferred<Unit>? = null
     private val targetsBySession = AndroidNativeSessionOwners<FrameworkSessionTarget>()
     private val devicesBySession = mutableMapOf<PeripheralSessionId, BluetoothDevice>()
+    private val holds = AndroidSessionHolds<FrameworkSessionTarget> { target ->
+        runCatching { target.server.cancelConnection(target.device) }
+            .onFailure { logger?.warn("Failed to release the hold on an Android GATT connection", it) }
+    }
     private val characteristicsById =
         mutableMapOf<GattCharacteristicId, BluetoothGattCharacteristic>()
 
@@ -275,6 +279,7 @@ internal class FrameworkAndroidBluetoothStack(
                 if (gattServer !== server || !targetsBySession.retire(sessionId, this)) false
                 else {
                     devicesBySession.remove(sessionId)
+                    holds.ended(this)
                     true
                 }
             }
@@ -283,10 +288,21 @@ internal class FrameworkAndroidBluetoothStack(
         override fun disconnect(): Boolean = synchronized(lock) {
             if (!isCurrent()) return@synchronized false
             try {
+                holds.givenUp(this)
                 server.cancelConnection(device)
                 true
             } catch (cause: Throwable) {
                 logger?.warn("Failed to disconnect Android GATT session", cause)
+                false
+            }
+        }
+        override fun hold(): Boolean = synchronized(lock) {
+            if (!isCurrent()) return@synchronized false
+            try {
+                // false: a direct connect. On an open connection it only makes this server one of its holders.
+                holds.hold(this) { server.connect(device, false) }
+            } catch (cause: Throwable) {
+                logger?.warn("Failed to hold Android GATT session", cause)
                 false
             }
         }
@@ -361,6 +377,7 @@ internal class FrameworkAndroidBluetoothStack(
         val target = synchronized(lock) {
             val server = gattServer ?: return@synchronized null
             val device = devicesBySession[sessionId] ?: return@synchronized null
+            targetsBySession[sessionId]?.let(holds::givenUp)
             server to device
         } ?: return false
 
@@ -399,6 +416,7 @@ internal class FrameworkAndroidBluetoothStack(
             val serviceCompletion = serviceGate.close()?.payload?.completion
             lifecycleState.close()
             gattServer = null
+            holds.close()
             targetsBySession.clear()
             devicesBySession.clear()
             characteristicsById.clear()
@@ -454,7 +472,7 @@ internal class FrameworkAndroidBluetoothStack(
                         val target = synchronized(lock) {
                             if (lifecycleState.isActive(generation)) {
                                 devicesBySession.remove(sessionId)
-                                targetsBySession.remove(sessionId)
+                                targetsBySession.remove(sessionId)?.also(holds::ended)
                             } else null
                         }
                         if (target != null) listener.onEvent(AndroidGattEvent.Disconnected(sessionId, status, target))

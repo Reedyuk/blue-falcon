@@ -15,6 +15,9 @@ internal interface AndroidSessionTarget {
     fun notify(request: AndroidNotificationRequest): AndroidNotificationStartResult
     fun disconnect(): Boolean
     fun retire() { disconnect() }
+
+    /** False when the connection is not held: it ended, or Android refused. */
+    fun hold(): Boolean = false
 }
 
 internal interface AndroidBluetoothStack {
