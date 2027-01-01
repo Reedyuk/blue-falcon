@@ -6,6 +6,7 @@ import dev.bluefalcon.peripheral.CharacteristicProperty
 import dev.bluefalcon.peripheral.DisconnectResult
 import dev.bluefalcon.peripheral.GattCharacteristicId
 import dev.bluefalcon.peripheral.GattResponseStatus
+import dev.bluefalcon.peripheral.HoldResult
 import dev.bluefalcon.peripheral.NotificationMode
 import dev.bluefalcon.peripheral.NotificationReadiness
 import dev.bluefalcon.peripheral.NotificationResult
@@ -291,6 +292,8 @@ internal class ApplePeripheralBackend(
 
     override suspend fun disconnect(sessionId: PeripheralSessionId): DisconnectResult =
         DisconnectResult.Unsupported
+
+    override suspend fun hold(token: BackendSessionToken): HoldResult = HoldResult.NotRequired
 
     private fun onStackEvent(eventGeneration: Long, event: AppleGattEvent) {
         var staleResponse: AppleGattResponse? = null
