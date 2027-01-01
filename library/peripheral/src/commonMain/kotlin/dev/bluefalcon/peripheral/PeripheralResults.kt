@@ -29,6 +29,18 @@ sealed interface DisconnectResult {
     data class Failed(val cause: Throwable) : DisconnectResult
 }
 
+/** The outcome of [PeripheralSession.hold]. */
+sealed interface HoldResult {
+    /** The platform took the request: this app's server holds the connection. */
+    data object Held : HoldResult
+
+    /** Nothing was done: this platform has no hold, and its server does not need one. */
+    data object NotRequired : HoldResult
+
+    /** The connection is not held: the session ended, or the platform refused. */
+    data class Failed(val cause: Throwable) : HoldResult
+}
+
 sealed interface GattResponseResult {
     data object Responded : GattResponseResult
     data object AlreadyResponded : GattResponseResult

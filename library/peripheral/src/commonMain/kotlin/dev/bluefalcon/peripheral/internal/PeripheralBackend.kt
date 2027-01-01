@@ -6,12 +6,14 @@ import dev.bluefalcon.peripheral.GattDescriptorId
 import dev.bluefalcon.peripheral.GattRequestType
 import dev.bluefalcon.peripheral.GattResponseStatus
 import dev.bluefalcon.peripheral.GattServiceId
+import dev.bluefalcon.peripheral.HoldResult
 import dev.bluefalcon.peripheral.NotificationMode
 import dev.bluefalcon.peripheral.NotificationReadiness
 import dev.bluefalcon.peripheral.NotificationResult
 import dev.bluefalcon.peripheral.PeripheralCapabilities
 import dev.bluefalcon.peripheral.PeripheralConfig
 import dev.bluefalcon.peripheral.PeripheralSessionId
+import dev.bluefalcon.peripheral.PeripheralUnsupportedException
 
 internal class BackendSessionToken(
     val sessionId: PeripheralSessionId,
@@ -57,6 +59,10 @@ internal interface PeripheralBackend {
      * the platform's later report, and [DefaultPeripheralSession.disconnect] waits for it.
      */
     suspend fun disconnect(sessionId: PeripheralSessionId): DisconnectResult
+
+    /** See [dev.bluefalcon.peripheral.PeripheralSession.hold]. */
+    suspend fun hold(token: BackendSessionToken): HoldResult =
+        HoldResult.Failed(PeripheralUnsupportedException("session hold"))
 
     /**
      * Publishes a native L2CAP CoC server and routes its accepted sockets to [sink]. Called only

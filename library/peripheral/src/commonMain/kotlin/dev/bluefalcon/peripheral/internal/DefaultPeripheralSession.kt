@@ -2,10 +2,12 @@ package dev.bluefalcon.peripheral.internal
 
 import dev.bluefalcon.peripheral.DisconnectResult
 import dev.bluefalcon.peripheral.GattCharacteristicId
+import dev.bluefalcon.peripheral.HoldResult
 import dev.bluefalcon.peripheral.NotificationMode
 import dev.bluefalcon.peripheral.NotificationResult
 import dev.bluefalcon.peripheral.PeripheralDisconnectTimeoutException
 import dev.bluefalcon.peripheral.PeripheralSession
+import dev.bluefalcon.peripheral.PeripheralLifecycleException
 import dev.bluefalcon.peripheral.PeripheralSessionId
 import dev.bluefalcon.peripheral.SessionState
 import kotlinx.coroutines.CancellationException
@@ -98,7 +100,14 @@ internal class DefaultPeripheralSession(
         }
     }
 
-    override suspend fun disconnect(): DisconnectResult {
+    override suspend fun disconnect(): DisconnectResult =
+        confirmClosure(whileActive(DisconnectResult.AlreadyDisconnected) { backend.disconnect(token) })
+
+    override suspend fun hold(): HoldResult =
+        whileActive(HoldResult.Failed(PeripheralLifecycleException("The session has ended"))) { backend.hold(token) }
+
+    /** Runs [request] in turn with the other backend operations; [ended] if the session is over before it answers. */
+    private suspend fun <T> whileActive(ended: T, request: suspend () -> T): T {
         val callerContext = currentCoroutineContext()
         val operation = stateMutex.withLock {
             if (mutableState.value != SessionState.Active || !token.isCurrent()) {
@@ -109,25 +118,23 @@ internal class DefaultPeripheralSession(
                 start = CoroutineStart.LAZY,
             ) {
                 backendOperationMutex.withLock {
-                    if (!token.isCurrent()) return@withLock DisconnectResult.AlreadyDisconnected
-                    backend.disconnect(token)
+                    if (!token.isCurrent()) return@withLock ended
+                    request()
                 }
             }
-        }
-            ?: return DisconnectResult.AlreadyDisconnected
+        } ?: return ended
         operation.start()
-        val result = try {
+        return try {
             operation.await()
         } catch (cause: CancellationException) {
             if (mutableState.value != SessionState.Active || !token.isCurrent()) {
-                DisconnectResult.AlreadyDisconnected
+                ended
             } else {
                 throw cause
             }
         } finally {
             operation.cancel()
         }
-        return confirmClosure(result)
     }
 
     /**

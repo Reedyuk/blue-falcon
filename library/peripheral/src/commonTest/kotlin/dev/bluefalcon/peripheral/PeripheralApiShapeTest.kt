@@ -6,11 +6,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class PeripheralApiShapeTest {
@@ -33,6 +35,12 @@ class PeripheralApiShapeTest {
         assertEquals(emptySet(), session.subscriptions.value)
         assertNull(session.maximumUpdateValueLength.value)
         session.notificationReady
+    }
+
+    @Test
+    fun aSessionWithoutAHoldOfItsOwnSaysSo() = runTest {
+        val failed = assertIs<HoldResult.Failed>(RecordingSession().hold())
+        assertIs<PeripheralUnsupportedException>(failed.cause)
     }
 
     @Test

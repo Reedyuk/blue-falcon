@@ -82,6 +82,10 @@ peripheral.requests.collect { request ->
 }
 ```
 
+If the app also connects to the same device with a central engine, call `session.hold()` before it closes that
+connection. Both roles share one link, and Android ends it 4 seconds after the last GATT client of the app closes, although
+the central still uses the GATT server. On Apple platforms the call returns `HoldResult.NotRequired`.
+
 Apple notification calls are targeted to the selected `PeripheralSession`. Core Bluetooth does not
 report whether a central selected notification or indication when a characteristic supports both;
 Blue Falcon validates the requested `NotificationMode` against the characteristic configuration,
