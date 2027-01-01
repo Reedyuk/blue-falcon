@@ -60,6 +60,8 @@ make the call itself.
 - After `disconnect()` a held connection ends after Android's idle timer, about 4 seconds, if nobody else holds it.
   `PeripheralConfig.disconnectConfirmationTimeout` is 5 seconds by default, so the margin is small.
 - Measured on one pair of phones and for 60 seconds.
+- If the central is already connected again when Android reports the old end, that `cancelConnection` may reach the new
+  connection. Not checked. An app that holds each session it needs holds the new one as well.
 
 ### Neutral
 
