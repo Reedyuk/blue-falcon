@@ -10,6 +10,7 @@ import dev.bluefalcon.peripheral.GattCharacteristicId
 import dev.bluefalcon.peripheral.GattDescriptorId
 import dev.bluefalcon.peripheral.GattResponseStatus
 import dev.bluefalcon.peripheral.GattServiceId
+import dev.bluefalcon.peripheral.HoldResult
 import dev.bluefalcon.peripheral.NotificationMode
 import dev.bluefalcon.peripheral.NotificationReadiness
 import dev.bluefalcon.peripheral.NotificationResult
@@ -356,6 +357,15 @@ internal class AndroidPeripheralBackend(
 
     override suspend fun disconnect(token: BackendSessionToken): DisconnectResult = platformOperationMutex.withLock {
         disconnectPlatformSerialized(token.sessionId, token)
+    }
+
+    override suspend fun hold(token: BackendSessionToken): HoldResult = platformOperationMutex.withLock {
+        val target = synchronized(lock) {
+            if (sessionTokens[token.sessionId] !== token.backendToken || !token.isCurrent()) null
+            else sessionTargets[token.sessionId]
+        }
+        if (target?.hold() == true) HoldResult.Held
+        else HoldResult.Failed(AndroidHoldException(token.sessionId))
     }
 
     override suspend fun retireSession(token: BackendSessionToken) = platformOperationMutex.withLock {
@@ -1300,6 +1310,10 @@ internal class AndroidNotificationCallbackException(
 
 internal class AndroidDisconnectException(sessionId: PeripheralSessionId) : IllegalStateException(
     "Android rejected disconnect for session ${sessionId.value}",
+)
+
+internal class AndroidHoldException(sessionId: PeripheralSessionId) : IllegalStateException(
+    "Android did not take a hold on the connection of session ${sessionId.value}",
 )
 
 internal class AndroidConnectionStateException(
